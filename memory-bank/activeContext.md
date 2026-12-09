@@ -1,6 +1,6 @@
 # Active Context
 
-> Last updated: 2026-12-06 (synced after the Typst publishing pipeline commit `e6c09d6`)
+> Last updated: 2026-12-08 (flow-diagram convention added; Subject 1 PDFs rebuilt)
 
 ## Current State
 
@@ -22,6 +22,14 @@
     0 errors / 0 warnings for both subjects.
   - Rebuild instructions: `book_project/README.md`; one-click VSCode tasks:
     `.vscode/tasks.json` (gitignored).
+- **Flow-diagram convention (2026-12-08)**: alignment-dependent ```text ASCII
+  art in Subject 1 chapters was replaced with ```flow fences. `md2typst.py`
+  converts them to native Typst diagrams via `flow-node`／`flow-edge`／
+  `flow-arrow` in `templates/styles.typ`: vertical pipeline = one node per
+  line, `↓`-prefixed lines are labeled edges; horizontal chain = nodes split
+  by `──▶`／`──→` (optional arrow label, e.g. `────抽樣────▶`). Comparison
+  and tree shapes became pipe tables. Subject 2–5 sources still carry legacy
+  ```text art; convert on demand with the same mechanism.
 - **Book outputs** (per the committed preflight reports):
   - Subject 1《人工智慧基礎概論：從原理到企業應用》: print 272 pp / preview
     269 pp; fonts embedded (TC variants only); 0 text overflows.

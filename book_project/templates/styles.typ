@@ -40,3 +40,27 @@
 #let mark-supplement-bg = rgb("#29B6F6")
 #let mark-extend(text) = box(fill: mark-extend-bg, inset: (x: 1.5pt, y: 0.5pt), radius: 2pt)[#text]
 #let mark-supplement(text) = box(fill: mark-supplement-bg, inset: (x: 1.5pt, y: 0.5pt), radius: 2pt)[#text]
+
+// ── 流程圖（垂直管線：節點框＋箭頭邊）──
+// 由 md2typst.py 的 ```flow 围栏轉換呼叫：每行一個節點（處理階段），
+// 以 ↓ 起首的行為邊（轉換說明）。節點＝置中向量框、邊＝置中箭頭＋說明文字，
+// 不依賴等寬字型對齊，CJK 全形／半形混排轉 PDF 亦不會變形。
+#let flow-node-bg = rgb("#EDF1F7")
+#let flow-node(t, width: auto) = align(center)[
+  #box(
+    width: width,
+    inset: (x: 12pt, y: 5pt),
+    radius: 4pt,
+    stroke: 0.9pt + chapter-accent,
+    fill: flow-node-bg,
+  )[
+    #text(size: 10pt, weight: "bold")[#t]
+  ]
+]
+#let flow-edge(label) = align(center)[
+  #text(fill: chapter-accent, size: 12pt)[↓]#h(6pt)#text(size: 9pt, fill: secondary-color)[#label]
+]
+// 橫排鏈的箭頭格（可帶標籤）；色彩於 styles.typ 內部解析，章檔無需 import 色彩變數。
+#let flow-arrow(label: none) = [
+  #text(fill: chapter-accent, size: 12pt)[→]#if label != none [#h(3pt)#text(size: 8.5pt, fill: secondary-color)[#label]]
+]

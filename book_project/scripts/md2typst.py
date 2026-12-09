@@ -31,6 +31,8 @@ _CN_NUM = {
     "十五": 15, "十六": 16,
 }
 _CHNum_RE = re.compile(r"第([一二三四五六七八九十]+)章")
+# 橫排鏈分隔符：──▶／──→／────▶，可帶箭頭標籤（如 ────抽樣────▶、──No Code──→）
+_HSEP_RE = re.compile(r"\s*──+\s*(?:([^─\n▶→]+?)\s*──+\s*)?(?:▶|→)\s*")
 
 
 class MarkdownToTypst:
@@ -109,6 +111,63 @@ class MarkdownToTypst:
             fence += "`"
         return f"{fence}{lang}\n{content}\n{fence}"
 
+    def _escape_flow(self, text: str) -> str:
+        # 流程圖節點／邊文字：跳脫 Typst 特殊字元＋方括號（內容塊嵌套）
+        return self._escape_plain(text).replace("[", r"\[").replace("]", r"\]")
+
+    def _escape_flow_str(self, text: str) -> str:
+        # 字串引數（括號呼叫）：跳脫反斜線與雙引號
+        return text.replace("\\", "\\\\").replace('"', '\\"')
+
+    def _emit_flow(self, lines: list) -> str:
+        # ```flow 围栏 → 流程圖（styles.typ 的 flow-node／flow-edge）。
+        # 垂直：每行一個節點；以 ↓／→／-> 起首的行為邊（轉換說明）。
+        # 橫排：行內含 ──▶／──→ 分隔符（可帶箭頭標籤）→ 節點框橫向並列。
+        # 純行結構、不靠空白對齊，Markdown 預覽與 PDF 皆不會變形。
+        parts = ["#v(4pt)", "#align(center)["]
+        for ln in lines:
+            s = ln.strip()
+            if not s:
+                continue
+            if s.startswith(("↓", "→", "->")):
+                label = self._escape_flow(s.lstrip("↓→").lstrip("-").lstrip(">").strip())
+                parts.append(f"#v(3pt)\n#flow-edge[{label}]\n#v(3pt)")
+                continue
+            seps = list(_HSEP_RE.finditer(s))
+            if seps:
+                cells, colspecs = [], []
+                last = 0
+                for m in seps:
+                    head = s[last:m.start()].strip()
+                    if head:
+                        cells.append(f"[#flow-node([{self._escape_flow(head)}], width: 100%)]")
+                        colspecs.append("1fr")
+                    if m.group(1):
+                        arrow = (f"[#flow-arrow(label: "
+                                 f"\"{self._escape_flow_str(m.group(1))}\")]")
+                    else:
+                        arrow = "[#flow-arrow()]"
+                    cells.append(arrow)
+                    colspecs.append("auto")
+                    last = m.end()
+                tail = s[last:].strip()
+                if tail:
+                    cells.append(f"[#flow-node([{self._escape_flow(tail)}], width: 100%)]")
+                    colspecs.append("1fr")
+                parts.append("#v(3pt)")
+                parts.append("#align(center)[#grid(")
+                parts.append(f"  columns: ({', '.join(colspecs)}),")
+                parts.append("  column-gutter: 5pt,")
+                parts.append("  align: center + horizon,")
+                parts.append("  " + ",\n  ".join(cells))
+                parts.append(")]")
+                parts.append("#v(3pt)")
+                continue
+            parts.append(f"#flow-node[{self._escape_flow(s)}]")
+        parts.append("]")
+        parts.append("#v(4pt)")
+        return "\n".join(parts)
+
     def _emit_blockquote(self, qlines: list) -> str:
         content = "\n".join(qlines)
         return "#quote-box[" + self._convert_inline(content) + "]"
@@ -136,7 +195,10 @@ class MarkdownToTypst:
                     code_lines = []
                 else:
                     in_code = False
-                    out.append(self._emit_code(code_lines, code_lang))
+                    if code_lang == "flow":
+                        out.append(self._emit_flow(code_lines))
+                    else:
+                        out.append(self._emit_code(code_lines, code_lang))
                 i += 1
                 continue
             if in_code:
@@ -209,7 +271,7 @@ class MarkdownToTypst:
 
 
 def convert_chapter_file(src, dst,
-                         import_prelude='#import "../../../templates/styles.typ": quote-box, info-box, mark-extend, mark-supplement\n'):
+                         import_prelude='#import "../../../templates/styles.typ": quote-box, info-box, mark-extend, mark-supplement, flow-node, flow-edge, flow-arrow\n'):
     md = Path(src).read_text(encoding="utf-8")
     conv = MarkdownToTypst()
     num, h1 = conv.extract_chapter_title(md)
