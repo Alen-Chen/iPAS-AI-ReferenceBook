@@ -27,6 +27,42 @@ books:
       - 科目二_生成式AI應用與規劃_參考書目錄.md
       - 科目二_生成式AI應用與規劃_課程大綱.md
 
+  subject3:
+    subject_id: subject3
+    source_dir: ../科目三_人工智慧技術應用規劃
+    title: "人工智慧技術應用規劃"
+    subtitle: "iPAS AI 應用規劃師（中級）科目三 參考書"
+    short_title: "iPAS 科目三 人工智慧技術應用規劃"
+    chapter_glob: "科目三_參考書_第*章_*.md"
+    front_matter_sources:
+      - ../README.md
+      - 科目三_人工智慧技術應用規劃_參考書目錄.md
+      - 科目三_人工智慧技術應用規劃_課程大綱.md
+
+  subject4:
+    subject_id: subject4
+    source_dir: ../科目四_大數據處理分析與應用
+    title: "大數據處理分析與應用"
+    subtitle: "iPAS AI 應用規劃師（中級）科目四 參考書"
+    short_title: "iPAS 科目四 大數據處理分析與應用"
+    chapter_glob: "科目四_參考書_第*章_*.md"
+    front_matter_sources:
+      - ../README.md
+      - 科目四_大數據處理分析與應用_參考書目錄.md
+      - 科目四_大數據處理分析與應用_課程大綱.md
+
+  subject5:
+    subject_id: subject5
+    source_dir: ../科目五_機器學習技術與應用
+    title: "機器學習技術與應用"
+    subtitle: "iPAS AI 應用規劃師（中級）科目五 參考書"
+    short_title: "iPAS 科目五 機器學習技術與應用"
+    chapter_glob: "科目五_參考書_第*章_*.md"
+    front_matter_sources:
+      - ../README.md
+      - 科目五_機器學習技術與應用_參考書目錄.md
+      - 科目五_機器學習技術與應用_課程大綱.md
+
 # 頁面規格（A5 騎馬釘）
 page:
   trim_width_mm: 148

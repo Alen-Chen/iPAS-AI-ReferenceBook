@@ -2,16 +2,16 @@
 
 ## Project Name
 
-iPAS AI Application Planner (Junior) — Open Reference Book
-(iPAS AI 應用規劃師（初級）開放式參考書)
+iPAS AI Application Planner — Open Reference Book (Junior + Intermediate)
+(iPAS AI 應用規劃師開放式參考書：初級＋中級)
 
 ## Core Goal
 
 Write a Traditional Chinese open reference book for the **iPAS "AI Application
-Planner (Junior)" certification exam**, so readers can complete the full
-knowledge layout in one semester (16 weeks x 2 hours per subject, 2 subjects)
-or 32 hours of self-study, and be able to complete a real AI adoption planning
-project.
+Planner" certification exam** (Junior Subjects 1-2 + Intermediate Subjects 3-5),
+so readers can complete the full knowledge layout in one semester (16 weeks x
+2 hours per subject) or 32 hours of self-study per subject, and be able to
+complete a real AI adoption planning project.
 
 ## Copyright Holder
 
@@ -19,33 +19,60 @@ Alen Chen <alenchen@outlook.com>, Copyright (c) 2026.
 
 ## Content Structure
 
+Junior level (2 subjects, 32 chapters):
+
 - **Subject 1: AI Fundamentals (科目一：人工智慧基礎概論)** — 16 chapters:
   AI concepts, data processing & analysis, machine learning, discriminative vs
   generative AI.
 - **Subject 2: Generative AI Application & Planning (科目二：生成式 AI 應用與規劃)**
   — 16 chapters: No Code/Low Code, generative AI applications & tools, adoption
   evaluation & planning.
+
+Intermediate level (3 subjects, 48 chapters, added 2026-12-08 in `3c0b5aa`):
+
+- **Subject 3: AI Technology Application Planning (科目三：人工智慧技術應用規劃)**
+  — 16 chapters: NLP, computer vision, generative AI, multimodal AI; AI adoption
+  evaluation, planning & risk management; data preparation & system deployment.
+- **Subject 4: Big Data Processing, Analysis & Application (科目四：大數據處理分析與應用)**
+  — 16 chapters: probability & statistics basics, big data processing techniques,
+  analysis methods & tools, big data applications in AI.
+- **Subject 5: Machine Learning Technology & Application (科目五：機器學習技術與應用)**
+  — 16 chapters: ML foundational math, ML & deep learning, ML modeling &
+  parameter tuning, ML governance.
+
 - Each subject also has a course outline (16-week teaching plan) and a
   reference-book table of contents (chapter plan).
 
 ## Publishing
 
-The 32 chapters are typeset into two A5 saddle-stitch reference books via the
-`book_project/` Typst pipeline (commit `e6c09d6`): Subject 1《人工智慧基礎概論：
-從原理到企業應用》and Subject 2《生成式 AI 應用與規劃》. Each book ships a
-print PDF (A5 + 3 mm bleed, page count a multiple of 4, fonts embedded) and a
-reading preview PDF, produced from the same Typst source. PDF/X-4, ICC
-profile, and CMYK finalization await printer confirmation (see
-`book_project/subjects/*/reports/print_preflight.md`).
+All five subjects' chapters are typeset into A5 saddle-stitch reference books
+via the `book_project/` Typst pipeline (commit `9b725bd`; extended to all 5
+subjects + Mermaid diagram rendering in `41256b27`): Subject 1《人工智慧基礎
+概論：從原理到企業應用》, Subject 2《生成式 AI 應用與規劃》, Subject 3
+《人工智慧技術應用規劃》, Subject 4《大數據處理分析與應用》, Subject 5
+《機器學習技術與應用》. Each book ships a print PDF (A5 + 3 mm bleed, page
+count a multiple of 4, fonts embedded) and a reading preview PDF, produced
+from the same Typst source. Flowcharts are authored as ```mermaid blocks and
+pre-rendered to PNG via mermaid-cli. The full 5-subject rebuild +
+revalidation was completed 2026-12-10 (print 352/364/360/396/392 pp; preview
+351/361/359/393/389 pp). PDF/X-4, ICC profile, and CMYK finalization await
+printer confirmation (see `book_project/subjects/*/reports/print_preflight.md`;
+reports are regenerable, gitignored artifacts).
 
 ## Source Material Priority
 
-1. Official "AI Application Planner (Junior) Study Guide" Subject 1/2
-   (December 2025 edition, 114年12月版).
-2. Official errata sheet (April 2025 edition, 114年04月版) — all corrections
+1. Official "AI Application Planner Study Guide" — Junior Subjects 1/2
+   (114年12月版) and Intermediate edition (115年12月版, incl. 115年04月 errata).
+2. Official errata sheets (114年04月版 / 115年04月版) — all corrections
    are already incorporated into the text.
-3. Author's professional knowledge and public online materials — marked with
-   the 〔延伸〕 (extended) tag.
+3. Official past-exam questions (考古題) — 6 sets × 50 questions embedded as
+   `## 習題` sections in 62 chapters (2026-12-10; heading renamed from
+   `## 考古題例題`); answers follow the
+   examining authority's announcements, 解講 are the author's synthesis
+   (decision #15).
+4. Author's professional knowledge and public online materials — marked with
+   the extended tag (`<mark>延伸</mark>`; junior Subject 2 chapters still use
+   〔延伸〕 in places) or `<mark>補充</mark>` inside 考古題解講.
 
 ## Licensing
 
@@ -74,14 +101,18 @@ The former MIT dual-licensing for code (`LICENSE-CODE`) was dropped on
 ## Repository Layout
 
 ```
-IPAS_AI/
-├── 科目一_人工智慧基礎概論/      # 16 chapters + course outline + TOC
-├── 科目二_生成式AI應用與規劃/    # 16 chapters + course outline + TOC
+iPAS-AI-EntryClass/
+├── 科目一_人工智慧基礎概論/      # Junior: 16 chapters + course outline + TOC
+├── 科目二_生成式AI應用與規劃/    # Junior: 16 chapters + course outline + TOC
+├── 科目三_人工智慧技術應用規劃/  # Intermediate: 16 chapters + course outline + TOC
+├── 科目四_大數據處理分析與應用/  # Intermediate: 16 chapters + course outline + TOC
+├── 科目五_機器學習技術與應用/    # Intermediate: 16 chapters + course outline + TOC
 ├── book_project/                  # Typst A5 saddle-stitch publishing pipeline
-│   ├── config.yaml                # single source of truth (titles, pages, fonts)
-│   ├── scripts/                   # analyze / md2typst / build / print / validate / render
+│   ├── config.yaml                # single source of truth (titles, pages, fonts; subject1-5)
+│   ├── scripts/                   # analyze / md2typst / build / render_mermaid / print / validate / render / clean
 │   ├── templates/                 # styles.typ, chapter.typ (hand-written sources)
-│   └── subjects/subject{1,2}/     # reports/ (versioned); chapters/ + output/ (generated, gitignored)
+│   ├── tools/mermaid/             # mermaid-cli npm toolchain (configs versioned; node_modules gitignored)
+│   └── subjects/subject{1..5}/    # reports/ + assets/ + chapters/ + output/ (all generated, gitignored)
 ├── official_references/           # Official PDFs (gitignored, private use)
 ├── memory-bank/                   # This memory bank (AI collaboration)
 ├── LICENSE                        # CC BY-NC-SA 4.0 (all content)

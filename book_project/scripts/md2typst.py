@@ -9,7 +9,9 @@
 """
 from __future__ import annotations
 
+import hashlib
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -34,10 +36,53 @@ _CHNum_RE = re.compile(r"第([一二三四五六七八九十]+)章")
 # 橫排鏈分隔符：──▶／──→／────▶，可帶箭頭標籤（如 ────抽樣────▶、──No Code──→）
 _HSEP_RE = re.compile(r"\s*──+\s*(?:([^─\n▶→]+?)\s*──+\s*)?(?:▶|→)\s*")
 
+# ── Mermaid 流程圖渲染（與 scripts/render_mermaid.py 共用哈希，確保引用路徑一致）──
+# 圖片尺寸上限：A5 頁面內容區 116mm×177mm（config.yaml page 幾何），高度預留头部空間。
+_MERMAID_MAX_W_CM = 11.6
+_MERMAID_MAX_H_CM = 15.0
+
+
+def mermaid_hash(content: str) -> str:
+    """Mermaid 塊內容哈希（渲染腳本與 md2typst 共用；內容相同→引用路徑相同）。"""
+    return hashlib.sha256(content.strip().encode("utf-8")).hexdigest()[:16]
+
+
+def extract_mermaid_blocks(md: str) -> list:
+    """擷取所有 ```mermaid 塊內容（圍欄間原始行，以 \n 連接）。供 render_mermaid.py 复用。"""
+    blocks = []
+    lines = md.splitlines()
+    i, n = 0, len(lines)
+    while i < n:
+        if lines[i].strip().startswith("```mermaid"):
+            buf = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                buf.append(lines[i])
+                i += 1
+            blocks.append("\n".join(buf))
+            i += 1
+        else:
+            i += 1
+    return blocks
+
+
+def _read_png_size(path):
+    """讀 PNG IHDR 取像素尺寸 (w, h)；檔案不存在或非 PNG 回傳 None。"""
+    try:
+        with open(path, "rb") as f:
+            header = f.read(24)
+        if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+            return None
+        w, h = struct.unpack(">II", header[16:24])
+        return (w, h)
+    except OSError:
+        return None
+
 
 class MarkdownToTypst:
-    def __init__(self):
-        pass
+    def __init__(self, assets_dir=None):
+        # assets_dir：渲染後 PNG 目錄（subjects/<id>/assets/mermaid），供 _emit_mermaid 讀尺寸
+        self.assets_dir = Path(assets_dir) if assets_dir else None
 
     def _escape_plain(self, text: str) -> str:
         for ch, esc in _SPECIAL.items():
@@ -73,7 +118,8 @@ class MarkdownToTypst:
             line = line[1:]
         if line.endswith("|"):
             line = line[:-1]
-        return [c.strip() for c in line.split("|")]
+        # 只依「未跳脫的 |」切欄；儲存格內的 \| 為字面 pipe 字元（如 P(B\|A)）。
+        return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line)]
 
     def _is_table_sep(self, line: str) -> bool:
         s = line.strip()
@@ -111,66 +157,71 @@ class MarkdownToTypst:
             fence += "`"
         return f"{fence}{lang}\n{content}\n{fence}"
 
-    def _escape_flow(self, text: str) -> str:
-        # 流程圖節點／邊文字：跳脫 Typst 特殊字元＋方括號（內容塊嵌套）
-        return self._escape_plain(text).replace("[", r"\[").replace("]", r"\]")
-
-    def _escape_flow_str(self, text: str) -> str:
-        # 字串引數（括號呼叫）：跳脫反斜線與雙引號
-        return text.replace("\\", "\\\\").replace('"', '\\"')
-
-    def _emit_flow(self, lines: list) -> str:
-        # ```flow 围栏 → 流程圖（styles.typ 的 flow-node／flow-edge）。
-        # 垂直：每行一個節點；以 ↓／→／-> 起首的行為邊（轉換說明）。
-        # 橫排：行內含 ──▶／──→ 分隔符（可帶箭頭標籤）→ 節點框橫向並列。
-        # 純行結構、不靠空白對齊，Markdown 預覽與 PDF 皆不會變形。
-        parts = ["#v(4pt)", "#align(center)["]
-        for ln in lines:
-            s = ln.strip()
-            if not s:
-                continue
-            if s.startswith(("↓", "→", "->")):
-                label = self._escape_flow(s.lstrip("↓→").lstrip("-").lstrip(">").strip())
-                parts.append(f"#v(3pt)\n#flow-edge[{label}]\n#v(3pt)")
-                continue
-            seps = list(_HSEP_RE.finditer(s))
-            if seps:
-                cells, colspecs = [], []
-                last = 0
-                for m in seps:
-                    head = s[last:m.start()].strip()
-                    if head:
-                        cells.append(f"[#flow-node([{self._escape_flow(head)}], width: 100%)]")
-                        colspecs.append("1fr")
-                    if m.group(1):
-                        arrow = (f"[#flow-arrow(label: "
-                                 f"\"{self._escape_flow_str(m.group(1))}\")]")
-                    else:
-                        arrow = "[#flow-arrow()]"
-                    cells.append(arrow)
-                    colspecs.append("auto")
-                    last = m.end()
-                tail = s[last:].strip()
-                if tail:
-                    cells.append(f"[#flow-node([{self._escape_flow(tail)}], width: 100%)]")
-                    colspecs.append("1fr")
-                parts.append("#v(3pt)")
-                parts.append("#align(center)[#grid(")
-                parts.append(f"  columns: ({', '.join(colspecs)}),")
-                parts.append("  column-gutter: 5pt,")
-                parts.append("  align: center + horizon,")
-                parts.append("  " + ",\n  ".join(cells))
-                parts.append(")]")
-                parts.append("#v(3pt)")
-                continue
-            parts.append(f"#flow-node[{self._escape_flow(s)}]")
-        parts.append("]")
-        parts.append("#v(4pt)")
-        return "\n".join(parts)
+    def _emit_mermaid(self, lines: list) -> str:
+        # ```mermaid 塊 → 預渲染 PNG（render_mermaid.py 產於 assets/mermaid/<hash>.png）。
+        # 路徑為「文件相對」（Typst image() 規則，已實測）：章節檔在 chapters/，故 ../assets/mermaid/。
+        # 尺寸：讀 PNG 長寬比，直圖限高、橫圖限寬，確保不溢出 A5 內容區；置中。
+        h = mermaid_hash("\n".join(lines))
+        rel = f"../assets/mermaid/{h}.png"
+        dim = f"width: {_MERMAID_MAX_W_CM}cm"  # 預設；PNG 缺席時編譯报错以暴露渲染失敗
+        if self.assets_dir:
+            size = _read_png_size(self.assets_dir / f"{h}.png")
+            if size:
+                w, ht = size
+                if w / ht < _MERMAID_MAX_W_CM / _MERMAID_MAX_H_CM:
+                    dim = f"height: {_MERMAID_MAX_H_CM}cm"
+        return f"#align(center)[#image(\"{rel}\", {dim})]"
 
     def _emit_blockquote(self, qlines: list) -> str:
-        content = "\n".join(qlines)
-        return "#quote-box[" + self._convert_inline(content) + "]"
+        # 引用塊內可能含表格（如「延伸」参考块内嵌激活函數表）。原本僅做行內轉換，
+        # 表格会以原始 "| … |" 文本留在 quote-box 內，儲存格中的半角 [ ]（如 [0, +∞)）
+        # 會破壞 Typst 內容塊解析。偵測到表格時按空行分塊、表格塊改走 _emit_table
+        # （儲存格經 _cell 跳脫）；無表格的引用塊維持原行內轉換（對現有內容零影響）。
+        has_table = any(
+            k + 1 < len(qlines)
+            and qlines[k].strip().startswith("|")
+            and self._is_table_sep(qlines[k + 1])
+            for k in range(len(qlines))
+        )
+        if not has_table:
+            content = "\n".join(qlines)
+            return "#quote-box[" + self._convert_inline(content) + "]"
+        blocks = []
+        current = []
+        for line in qlines:
+            if line.strip() == "":
+                if current:
+                    blocks.append(current)
+                    current = []
+            else:
+                current.append(line)
+        if current:
+            blocks.append(current)
+        parts = []
+        for block in blocks:
+            if (len(block) >= 2 and block[0].strip().startswith("|")
+                    and self._is_table_sep(block[1])):
+                parts.append(self._emit_table(block))
+            else:
+                parts.append(self._convert_inline("\n".join(block)))
+        return "#quote-box[" + "\n\n".join(parts) + "]"
+
+    def _emit_exam_question(self, seq, source, question, options):
+        # :::exam 容器 → #exam-question() 題目卡。題目／選項經 _cell（行內轉換＋跳脫 [ ]）；
+        # 出處為 Typst 字串（跳脫反斜線與雙引號）。
+        q = self._cell(question)
+        src = source.replace("\\", "\\\\").replace('"', '\\"')
+        opt_lines = ",\n".join(f"    [{self._cell(o)}]" for o in options)
+        return (
+            "#exam-question(\n"
+            f"  {seq},\n"
+            f'  "{src}",\n'
+            f"  [{q}],\n"
+            "  (\n"
+            f"{opt_lines},\n"
+            "  )\n"
+            ")"
+        )
 
     def _emit_hr(self) -> str:
         return ('#v(8pt)\n'
@@ -195,8 +246,8 @@ class MarkdownToTypst:
                     code_lines = []
                 else:
                     in_code = False
-                    if code_lang == "flow":
-                        out.append(self._emit_flow(code_lines))
+                    if code_lang == "mermaid":
+                        out.append(self._emit_mermaid(code_lines))
                     else:
                         out.append(self._emit_code(code_lines, code_lang))
                 i += 1
@@ -231,6 +282,29 @@ class MarkdownToTypst:
                     i += 1
                 out.append(self._emit_blockquote(q))
                 continue
+            if stripped.startswith(":::exam"):
+                # :::exam <seq> [<source>] … ::: 容器 → 題目卡（題目＋選項淺色網底）。
+                m = re.match(r"^:::exam\s+(\d+)\s+\[(.+)\]\s*$", stripped)
+                if m:
+                    seq, source = m.group(1), m.group(2)
+                    content_lines = []
+                    i += 1
+                    while i < n and not lines[i].strip().startswith(":::"):
+                        content_lines.append(lines[i])
+                        i += 1
+                    i += 1  # skip closing :::
+                    question = ""
+                    options = []
+                    for cl in content_lines:
+                        cs = cl.strip()
+                        if not cs:
+                            continue
+                        if re.match(r"^（[A-D]）", cs):
+                            options.append(cs)
+                        elif not question:
+                            question = cs
+                    out.append(self._emit_exam_question(seq, source, question, options))
+                    continue
             if re.match(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$", line):
                 out.append(self._emit_hr())
                 i += 1
@@ -271,9 +345,10 @@ class MarkdownToTypst:
 
 
 def convert_chapter_file(src, dst,
-                         import_prelude='#import "../../../templates/styles.typ": quote-box, info-box, mark-extend, mark-supplement, flow-node, flow-edge, flow-arrow\n'):
+                         import_prelude='#import "../../../templates/styles.typ": quote-box, info-box, mark-extend, mark-supplement, exam-question\n',
+                         assets_dir=None):
     md = Path(src).read_text(encoding="utf-8")
-    conv = MarkdownToTypst()
+    conv = MarkdownToTypst(assets_dir=assets_dir)
     num, h1 = conv.extract_chapter_title(md)
     body = conv.convert(md, skip_h1=True)
     Path(dst).write_text(import_prelude + body + "\n", encoding="utf-8")

@@ -1,20 +1,24 @@
 # Progress
 
-> Last updated: 2026-12-08 (added Subject 5 chapters; synced after Typst pipeline commit `e6c09d6`)
+> Last updated: 2026-12-10 (synced after the 習題 layout redesign +
+> 複習題 body-text fix, decision #18; full 5-subject rebuild + revalidation)
 
 ## Overview
 
-- Chapters: **48 / 48 done** (Subject 1: 16/16, Subject 2: 16/16, Subject 5: 16/16)
-- Course outlines: 3 / 3 done (Subject 1, Subject 2, Subject 5)
-- Reference-book TOCs: 3 / 3 done (Subject 1 TOC is the 2nd edition; Subject 5 TOC added 2026-12-08)
-- Appendices: 0 / 5 (Subject 1 appendices A-E planned)
-- README: ✅ rewritten (2026-12-06), committed in `f97851c`
-- Book production (`book_project/` Typst pipeline): ✅ pipeline committed
-  (`e6c09d6`); print + preview PDFs built for both subjects; preflight
-  reports generated (PDF/X-4, ICC, K100, bleed, thickness = PENDING printer
-  confirmation; see `activeContext.md` for a known print-PDF drift)
+- Chapters: **80 / 80 done** (Subject 1: 16/16, Subject 2: 16/16, Subject 3: 16/16, Subject 4: 16/16, Subject 5: 16/16)
+- Course outlines: 5 / 5 done
+- Reference-book TOCs: 5 / 5 done (Subject 1 TOC is the 2nd edition)
+- Past-exam question banks (習題): **6 sets / 300 questions done** (embedded in 62 chapter files; layout redesigned 2026-12-10 — sequential numbering, per-question source `[114年第四次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning; decision #18). Sets: 114年第四次初級第一科 & 第二科, 114年第二次中級第一/二/三科, 115年第一次初級第一科
+- Appendices: 0 / 5 (Subject 1 appendices A-E planned; Subjects 3-5 also list planned appendices in their TOCs)
+- README: updated 2026-12-08 to cover all 5 subjects (badge 80/80); committed in `e0f83a97`
+- Book production (`book_project/` Typst pipeline): ✅ **all 5 subjects built**
+  (full rebuild 2026-12-10); print + preview + PDF/X-3 candidate PDFs for all
+  five; preflight reports regenerated (PDF/X-4, ICC, K100, bleed, thickness
+  = PENDING printer confirmation; see `activeContext.md` for known caveats)
+- Diagrams: all flowcharts converted to ```mermaid (56 chapter files),
+  rendered to PNG via mermaid-cli with incremental caching
 
-## Subject 1: AI Fundamentals (科目一 人工智慧基礎概論) — 16/16
+## Subject 1: AI Fundamentals (科目一 人工智慧基礎概論) — Junior — 16/16
 
 | Week | Chapter | Status |
 | ---: | --- | :---: |
@@ -35,7 +39,7 @@
 | 15 | 第十五章 深度學習基礎與生成式AI模型概觀 | done |
 | 16 | 第十六章 鑑別式AI與生成式AI：原理差異與整合應用 | done |
 
-## Subject 2: Generative AI Application & Planning (科目二 生成式AI應用與規劃) — 16/16
+## Subject 2: Generative AI Application & Planning (科目二 生成式AI應用與規劃) — Junior — 16/16
 
 | Week | Chapter | Status |
 | ---: | --- | :---: |
@@ -56,13 +60,49 @@
 | 15 | 第十五章 生成式AI導入流程與案例分析 | done |
 | 16 | 第十六章 複習與綜合討論 | done |
 
-## Subject 5: Machine Learning Technology & Applications (科目五 機器學習技術與應用) — 16/16
+## Subject 3: AI Technology Application Planning (科目三 人工智慧技術應用規劃) — Intermediate — 16/16
 
-> 中級科目。依據官方《AI 應用規劃師（中級）學習指引－科目三：機器學習技術與應用》
-> （115 年 12 月版，含 115 年 04 月勘誤表；該科目現更名為科目五）與十六週課程大綱編寫。
-> 勘誤更正已併入正文：NMF 元素級別非負（頁 3-15）、對數勝算的線性關係（頁 4-27）、
-> 加權求和 Z = Σwᵢxᵢ + b（頁 4-55/56）、Recall = TP/(TP+FN)（頁 5-21）、ChatGPT 拼字。
-> 2026-12-08 完成；尚未提交 Git（待作者確認後 commit）。
+| Week | Chapter | Status |
+| ---: | --- | :---: |
+| 1 | 第一章 自然語言處理（NLP）——定義、範疇與技術演進脈絡 | done |
+| 2 | 第二章 NLP 資料前處理與關鍵技術 | done |
+| 3 | 第三章 預訓練語言模型、NLP 應用情境與負責任使用 | done |
+| 4 | 第四章 電腦視覺（CV）——定義、範疇、技術演進與資料準備 | done |
+| 5 | 第五章 電腦視覺關鍵技術、應用情境與負責任使用 | done |
+| 6 | 第六章 生成式 AI——定義、範疇與技術演進脈絡 | done |
+| 7 | 第七章 生成式 AI 應用型態、潛在風險與發展趨勢 | done |
+| 8 | 第八章 多模態人工智慧應用——定義、關鍵技術、應用與風險趨勢 | done |
+| 9 | 第九章 AI 導入評估（一）——業務需求分析與可行性評估 | done |
+| 10 | 第十章 AI 導入評估（二）——組織能力評估、風險識別與 POC 驗證 | done |
+| 11 | 第十一章 AI 導入規劃（一）——規劃框架與工作節奏 | done |
+| 12 | 第十二章 AI 導入規劃（二）——技術選型、實踐路徑與成果整合 | done |
+| 13 | 第十三章 AI 風險管理（一）——風險類型識別與法規合規評估 | done |
+| 14 | 第十四章 AI 風險管理（二）——偏見與倫理、風險控管與監控 | done |
+| 15 | 第十五章 數據準備與模型選擇 | done |
+| 16 | 第十六章 AI 技術系統集成與部署 | done |
+
+## Subject 4: Big Data Processing, Analysis & Application (科目四 大數據處理分析與應用) — Intermediate — 16/16
+
+| Week | Chapter | Status |
+| ---: | --- | :---: |
+| 1 | 第一章 敘述性統計與資料摘要技術 | done |
+| 2 | 第二章 機率分佈與資料分佈模型 | done |
+| 3 | 第三章 假設檢定與統計推論 | done |
+| 4 | 第四章 數據收集與清理 | done |
+| 5 | 第五章 數據儲存與管理 | done |
+| 6 | 第六章 數據處理技術與工具 | done |
+| 7 | 第七章 統計學在大數據中的應用 | done |
+| 8 | 第八章 常見的大數據分析方法（一）——描述統計、時序與關聯分析 | done |
+| 9 | 第九章 常見的大數據分析方法（二）——文字、地理空間與異常偵測 | done |
+| 10 | 第十章 數據可視化工具 | done |
+| 11 | 第十一章 大數據與機器學習 | done |
+| 12 | 第十二章 大數據在鑑別式 AI 中的應用（一）——應用情境 | done |
+| 13 | 第十三章 大數據在鑑別式 AI 中的應用（二）——資料準備與品質 | done |
+| 14 | 第十四章 大數據在生成式 AI 中的應用 | done |
+| 15 | 第十五章 大數據隱私保護、安全與合規（一）——隱私風險與隱私強化技術 | done |
+| 16 | 第十六章 大數據隱私保護、安全與合規（二）——合規處理與資料／AI 治理 | done |
+
+## Subject 5: Machine Learning Technology & Application (科目五 機器學習技術與應用) — Intermediate — 16/16
 
 | Week | Chapter | Status |
 | ---: | --- | :---: |
@@ -83,22 +123,26 @@
 | 15 | 第十五章 綜合案例演練——端到端機器學習建模與治理規劃 | done |
 | 16 | 第十六章 期末總複習與綜合評量 | done |
 
-> Note: 科目三（人工智慧技術應用規劃，中級）既有 11 章草稿於 disk 上，未列於本表；其進度追蹤待補。
-
 ## Book Production (`book_project/` — Typst A5 saddle-stitch pipeline)
 
-> Page counts per the committed preflight reports; see `activeContext.md`
-> for the known on-disk drift of the print PDFs.
+> Covers all 5 subjects. Page counts per the reports regenerated in the
+> 2026-12-10 full rebuild after the 習題 layout redesign (decision #18;
+> Typst 0.15.1, Python 3.12.3); on-disk PDFs match the reports. Page counts
+> dropped 4–8 pp/subject vs. the pre-redesign build (boxed 習題 cards +
+> removed session headings reflow compactly). Reports are gitignored
+> regenerable artifacts, not versioned files.
 
-| Item | Subject 1 | Subject 2 |
-| --- | :---: | :---: |
-| Pipeline scripts, templates, config | ✅ | ✅ |
-| Markdown → Typst conversion (16 chapters) | ✅ | ✅ |
-| `book_print.pdf` (A5 + 3 mm bleed) | ✅ 272 pp | ✅ 312 pp |
-| `book_preview.pdf` (A5, bookmarks) | ✅ 269 pp | ✅ 311 pp |
-| Content audit (16/16 chapters, 0 errors) | ✅ | ✅ |
-| Layout audit + preflight reports | ✅ | ✅ |
-| PDF/X-4, ICC, K100, bleed, thickness | ⏳ printer confirmation | ⏳ printer confirmation |
+| Item | Subject 1 | Subject 2 | Subject 3 | Subject 4 | Subject 5 |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Pipeline scripts, templates, config | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Markdown → Typst conversion (16 chapters) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Mermaid diagrams rendered (PNG cache) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `book_print.pdf` (A5 + 3 mm bleed) | ✅ 348 pp | ✅ 356 pp | ✅ 352 pp | ✅ 388 pp | ✅ 384 pp |
+| `book_preview.pdf` (A5, bookmarks) | ✅ 347 pp | ✅ 355 pp | ✅ 352 pp | ✅ 387 pp | ✅ 384 pp |
+| PDF/X-3 candidate | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Content audit (16/16 chapters, 0 errors) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Layout audit + preflight reports | ✅ | ✅ | ✅ | ✅ | ✅ |
+| PDF/X-4, ICC, K100, bleed, thickness | ⏳ printer confirmation | ⏳ printer confirmation | ⏳ printer confirmation | ⏳ printer confirmation | ⏳ printer confirmation |
 
 ## To-Do (Priority Order)
 
@@ -106,19 +150,41 @@
    subject folders) — done 2026-12-06, committed in `f97851c`
 2. [x] Decide the fate of `LICENSE-CODE` and `tools/sync_progress.py` —
    resolved: both deleted, committed in `f97851c` (decisions #7/#9)
-3. [x] Book publishing pipeline (Typst) — committed in `e6c09d6`; supersedes
+3. [x] Book publishing pipeline (Typst) — committed in `9b725bd`; supersedes
    the old Pandoc/mdBook export idea
-4. [ ] Fix print-PDF drift: re-run `make_print_pdf.py` + `validate.py`
-   (see `activeContext.md` for commands)
-5. [ ] Printer confirmations: PDF/X version, ICC profile, K100 CMYK, bleed,
+4. [x] Expand repository to 5 subjects (junior + intermediate) — committed in
+   `3c0b5aa`; README + memory bank resynced 2026-12-08, committed in
+   `e0f83a97`
+5. [x] Add past-exam question banks (習題) — 6 sets / 300 questions embedded
+   in 62 chapters, committed `f97e663c`…`7be12815` (decision #15); layout
+   redesigned 2026-12-10 (decision #18)
+6. [x] Standardize diagrams on Mermaid — all flowcharts rewritten (commit
+   `ba1fc64d`) + rendering integrated (`render_mermaid.py`, commit
+   `41256b27`, decision #14)
+7. [x] Re-verify the print pipeline under the current environment (Typst
+   0.15.1, Python 3.12.3) — full 5-subject rebuild + revalidation done
+   2026-12-10; print-PDF drift resolved (decision #16)
+8. [ ] Push the unpushed commits (`e0f83a97`, `ba1fc64d`, `41256b27`) and the
+   upcoming 習題-redesign commit to origin/main
+9. [ ] Convert the last legacy ```flow block (Subject 2 ch.3) to ```mermaid;
+   optionally prune unused flow defs in `styles.typ`
+10. [ ] Refresh `book_project/README.md` (5-subject scope, current task
+   names, repo-relative paths, Mermaid toolchain setup) + fix the
+   `requirements.txt` Python-version comment
+11. [ ] Printer confirmations: PDF/X version, ICC profile, K100 CMYK, bleed,
    saddle-stitch thickness → finalize `print_preflight.md`
-6. [ ] Subject 1 Appendix A: official exercise questions & errata
+12. [ ] Subject 1 Appendix A: official exercise questions & errata
    cross-reference
-7. [ ] Subject 1 Appendix B: Chinese-English glossary
-8. [ ] Subject 1 Appendix C: AI governance & data-privacy regulation quick
-   reference (extended)
-9. [ ] Subject 1 Appendix D: recommended bibliography
-10. [ ] Subject 1 Appendix E: 16-week teaching schedule & chapter mapping
+13. [ ] Subject 1 Appendix B: Chinese-English glossary
+14. [ ] Subject 1 Appendix C: AI governance & data-privacy regulation quick
+    reference (extended)
+15. [ ] Subject 1 Appendix D: recommended bibliography
+16. [ ] Subject 1 Appendix E: 16-week teaching schedule & chapter mapping
+17. [ ] Subjects 3-5 appendices (mock exams, answer keys, guide cross-reference
+    tables) — planned in each TOC
+18. [ ] (Optional) Rewrite 習題 解講/補充知識點 to full high-school-graduate
+    level — the 2026-12-10 pass updated section intros/framing only; the
+    existing explanatory text was kept
 
 ## Legend
 

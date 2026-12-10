@@ -118,7 +118,8 @@ def scan_chapters(source_dir: Path, chapter_glob: str) -> list[ChapterMeta]:
 def catalog_markers(text: str) -> dict:
     markers = {}
     for tag in ["<mark>延伸</mark>", "<mark>補充</mark>", "〔注意〕", "〔提醒〕", "〔辨析〕", "〔勘誤對照〕",
-                "考試提醒", "題庫焦點", "考試焦點", "本章學習目標", "本章小結", "複習題"]:
+                "考試提醒", "題庫焦點", "考試焦點", "本章學習目標", "本章小結", "課後練習", "## 習題"]:
+        # 注意：「## 習題」含標題前綴，避免誤計內文之「練習題」
         markers[tag] = text.count(tag)
     return markers
 
@@ -234,7 +235,7 @@ def main():
                 build_manifest([(book_cfg, metas)]), encoding="utf-8")
             (reports_dir / "content_audit.md").write_text(
                 build_content_audit([(book_cfg, metas, issues, marker_summary)]), encoding="utf-8")
-        print("[analyze] 已寫入 chapter_manifest.md 與 content_audit.md（兩科）")
+        print(f"[analyze] 已寫入 chapter_manifest.md 與 content_audit.md（{len(books_data)} 科）")
 
     n_warn = len([i for i in all_issues if i.severity == "warning"])
     print(f"[analyze] 錯誤數：{len(errors)}，警告數：{n_warn}")
@@ -242,7 +243,7 @@ def main():
         for i in errors:
             print(f"  ERROR [{i.category}] {i.chapter}: {i.message}", file=sys.stderr)
         sys.exit(1)
-    print("[analyze] OK：16+16 章完整，無錯誤。")
+    print(f"[analyze] OK：{sum(len(m) for _, m, _, _ in books_data)} 章完整，無錯誤。")
 
 
 if __name__ == "__main__":

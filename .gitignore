@@ -27,6 +27,7 @@ implementation_plan.md
 # --- Python ---
 __pycache__/
 *.pyc
+.venv/
 
 # --- 編輯器與作業系統 ---
 .vscode/
@@ -39,3 +40,9 @@ Thumbs.db
 # --- 版本標章／打包 ---
 *.zip
 *.tar.gz
+
+# --- Mermaid 渲染產物（由 render_mermaid.py 重產；增量快取，不入版控）---
+book_project/subjects/*/assets/
+
+# --- Mermaid 工具鏈 node_modules（由 npm install 重產）---
+book_project/tools/mermaid/node_modules/

@@ -35,4 +35,5 @@ changes.
 > bank is written in English for tooling and collaborator convenience; Chinese
 > filenames and titles are kept verbatim where they are identifiers.
 
-> Last updated: 2026-12-06 (synced after the Typst publishing pipeline commit `e6c09d6`)
+> Last updated: 2026-12-10 (synced after Mermaid integration `41256b27`, the
+> 考古題例題 past-exam question banks, and the full 5-subject rebuild)

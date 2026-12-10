@@ -58,7 +58,7 @@ def remove_path(path: Path, dry_run: bool) -> bool:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subject", choices=["subject1", "subject2"],
+    ap.add_argument("--subject", choices=["subject1", "subject2", "subject3", "subject4", "subject5"],
                     help="僅清除指定科目；未指定則清除全部科目")
     ap.add_argument("--dry-run", action="store_true",
                     help="僅列出將清除的產物，不實際刪除")

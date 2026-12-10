@@ -3,7 +3,7 @@
 """build.py — 編排：Markdown 轉換 → 生成 book.typ → Typst 編譯（印刷／預覽兩變體）。
 
 用法：
-    python3 build.py                 # 建置兩科（印刷版 + 預覽版）
+    python3 build.py                 # 建置全部五科目（印刷版 + 預覽版）
     python3 build.py --subject subject1
     python3 build.py --variant preview
 """
@@ -36,9 +36,10 @@ def convert_chapters(book_cfg: dict, config: dict, subject_dir: Path) -> list:
     chapters_dir = subject_dir / "chapters"
     chapters_dir.mkdir(parents=True, exist_ok=True)
     result = []
+    assets_dir = subject_dir / "assets" / "mermaid"
     for m in metas:
         fn = f"chapter{m.chapter_number:02d}.typ"
-        convert_chapter_file(m.source_path, chapters_dir / fn)
+        convert_chapter_file(m.source_path, chapters_dir / fn, assets_dir=assets_dir)
         result.append((m.chapter_number, m.h1_raw, fn))
     return result
 
@@ -176,7 +177,7 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list)
 
 #fm-title[本書使用指南]
 
-每章結構：本章學習目標 → 內文（分節）→ 本章小結 → 複習題。
+每章結構：本章學習目標 → 內文（分節）→ 本章小結 → 課後練習 → 習題（部分章節收錄歷屆試題）。
 
 #quote-box[
 - #mark-extend[延伸]：超出官方指引範圍的補充內容，供讀者自行斟酌考試優先度。
@@ -222,6 +223,11 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"[build] === {book_cfg['title']} ===")
+    # 先渲染 mermaid 流程圖為 PNG（md2typst 需讀其尺寸做自適應輸出；增量快取）
+    from render_mermaid import render_subject
+    if not render_subject(subject_id, book_cfg):
+        print(f"[build] {subject_id}：mermaid 渲染失敗，中止", file=sys.stderr)
+        return False
     chapters = convert_chapters(book_cfg, config, subject_dir)
     print(f"[build] 已轉換 {len(chapters)} 章")
 
@@ -244,7 +250,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subject", choices=["subject1", "subject2"])
+    ap.add_argument("--subject", choices=["subject1", "subject2", "subject3", "subject4", "subject5"])
     ap.add_argument("--variant", choices=["print", "preview", "both"], default="both")
     args = ap.parse_args()
 

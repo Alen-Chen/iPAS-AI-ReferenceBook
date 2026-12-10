@@ -41,6 +41,27 @@
 #let mark-extend(text) = box(fill: mark-extend-bg, inset: (x: 1.5pt, y: 0.5pt), radius: 2pt)[#text]
 #let mark-supplement(text) = box(fill: mark-supplement-bg, inset: (x: 1.5pt, y: 0.5pt), radius: 2pt)[#text]
 
+// ── 習題題目卡（習題區：題目＋選項淺色網底、題號＋出處、選項無符號）──
+// 由 md2typst.py 的 :::exam 容器呼叫：exam-question(題號, 出處, 題目, 選項陣列)。
+// 淺藍灰網底灰階可辨識且不影響閱讀；block 上下留白形成題目間 padding；選項逐行無列點。
+#let exam-question-bg = rgb("#F4F6F8")
+#let exam-question(number, source, question, options) = block(
+  above: 11pt, below: 11pt,
+  inset: 11pt,
+  radius: 4pt,
+  fill: exam-question-bg,
+  stroke: none,
+)[
+  #set text(size: 10pt)
+  #set par(leading: 0.8em, justify: false)
+  #text(weight: "bold", fill: exam-accent)[#number.] #question#h(5pt)#text(size: 8.5pt, fill: secondary-color)[#source]
+  #v(7pt)
+  #for opt in options [
+    #opt
+    #v(3pt)
+  ]
+]
+
 // ── 流程圖（垂直管線：節點框＋箭頭邊）──
 // 由 md2typst.py 的 ```flow 围栏轉換呼叫：每行一個節點（處理階段），
 // 以 ↓ 起首的行為邊（轉換說明）。節點＝置中向量框、邊＝置中箭頭＋說明文字，

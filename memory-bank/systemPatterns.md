@@ -6,8 +6,9 @@
   一, 二, ... 十六).
 - Course outline: `科目X_科目名稱_課程大綱.md`.
 - Reference-book TOC: `科目X_科目名稱_參考書目錄.md`.
-- All live inside their subject folder: `科目一_人工智慧基礎概論/` or
-  `科目二_生成式AI應用與規劃/`.
+- All live inside their subject folder: `科目一_人工智慧基礎概論/`,
+  `科目二_生成式AI應用與規劃/`, `科目三_人工智慧技術應用規劃/`,
+  `科目四_大數據處理分析與應用/`, or `科目五_機器學習技術與應用/`.
 
 ## Standard Chapter Anatomy
 
@@ -15,19 +16,85 @@
 2. Intro blockquote: corresponding course week, corresponding official-guide
    section, version note.
 3. `## 本章學習目標` (learning objectives; extended objectives carry the
-   〔延伸〕 tag).
+   extended marker — `<mark>延伸</mark>` in current chapters, 〔延伸〕 in
+   older Subject 2 files).
 4. Body sections numbered `## Y.Z 節名` with subsections `### Y.Z.W`.
-5. Chapter-end exercises / quizzes / case discussions (per the TOC plan).
+5. Chapter-end `## 課後練習` exercises (renamed from `## 複習題` on
+   2026-12-10) and, in the 62 chapters that carry past-exam questions,
+   `## 習題` (renamed from `## 考古題例題`); case discussions per the TOC plan.
 
 ## Content Marking Conventions
 
-- **〔延伸〕 (Extended)**: any content beyond the official study guide is
-  tagged with this marker so readers can weigh exam priority.
+- **Extended marker**: any content beyond the official study guide is tagged
+  so readers can weigh exam priority. Junior chapters originally used
+  〔延伸〕; all Subject 3-5 chapters and most Subject 1 chapters now use
+  `<mark>延伸</mark>` (HTML mark tag, renders highlighted in Typst/HTML).
+  Subject 2 still has 11 files using 〔延伸〕 — match the marker style
+  already used in the subject folder you are editing.
+- **Supplementary marker (2026-12-10)**: `<mark>補充</mark>` tags the
+  `**補充知識點**` blocks inside 習題 (past-exam) 解講 (supplementary
+  knowledge beyond the exam question itself); used in 65 chapter files.
+- **Chapter-end section names (2026-12-10)**: `## 課後練習` (author's
+  exercises; formerly `## 複習題`) and `## 習題` (official past-exam
+  questions; formerly `## 考古題例題`; decision #17). Numbered sections
+  that merely contain the word 複習題 (e.g., `## 7.4 複習題強化練習`,
+  Subject 2 ch.7/12) keep their original names. Body-text references to
+  複習題 (引用聲明, TOC 題庫內容 descriptions, Subject 2 ch.16 mapping
+  tables) **were renamed to 課後練習 on 2026-12-10** (71 replacements
+  across 35 files; decision #18) — only the 6 `複習題強化練習` headings
+  retain the word.
 - **Errata corrections**: corrections from the official errata sheet are
   incorporated directly into the text; the outline/TOC note them where
   relevant.
 - Tables are used for classifications and comparisons (e.g., Type I/II error
   table, the five adoption-evaluation criteria, the four adoption phases).
+
+## Diagram Convention (2026-12-10)
+
+- All flowcharts/process diagrams are written as ```mermaid fenced blocks in
+  the chapter Markdown (56 chapter files across the 5 subjects).
+- The publishing pipeline renders them to PNG via `@mermaid-js/mermaid-cli`
+  (`render_mermaid.py`, scale 6 ≈ 300+ DPI) with content-hash incremental
+  caching into `subjects/<id>/assets/mermaid/<hash>.png` (gitignored);
+  `build.py` auto-renders before compiling and aborts on failure;
+  `md2typst.py` embeds each diagram as a Typst `image()` with a
+  document-relative path (`../assets/mermaid/<hash>.png`).
+- The Mermaid font is Noto Sans CJK TC (`tools/mermaid/mermaid-config.json`).
+- History: ```text ASCII art → ```flow fences (commit `db243a92`, interim
+  native-Typst shapes) → ```mermaid (commits `ba1fc64d`, `41256b27`;
+  decision #14). The ```flow converter was removed from `md2typst.py`; one
+  legacy ```flow block remains (Subject 2 ch.3) and currently degrades to a
+  plain code block — convert it on sight. Unused `flow-node`/`flow-edge`/
+  `flow-arrow` definitions still sit in `templates/styles.typ`.
+
+## Past-Exam Question Sections (習題, layout redesigned 2026-12-10, decision #18)
+
+- Official past-exam questions are embedded **inside the chapter files** they
+  relate to (not separate question-bank files), as a `## 習題` section near
+  the chapter end (62 chapters carry the section; heading renamed from
+  `## 考古題例題` on 2026-12-10).
+- **Layout**: questions are numbered **sequentially (1, 2, 3…) within each
+  chapter**; the former `### <exam-session>` group headings are **removed**.
+  Each question carries a **source annotation after the stem**:
+  `[114年第四次, 第9題]` (exam session + original exam-question number).
+- **Markdown form**: each question is a `:::exam <seq> [<source>]` fenced
+  container holding the question stem, then options `（A）`–`（D）` with **no
+  `- ` bullet**, closed by `:::`. `md2typst.py` renders it as
+  `#exam-question(seq, source, question, options)` — a **light `#F4F6F8`
+  shaded card** with inter-question padding, bold question number, and small
+  gray source text (function defined in `templates/styles.typ`).
+- **Outside the card** (plain paragraphs): `**答案：（X）**` → `**解講**：…`
+  (author's explanation) → optional `**補充知識點**：<mark>補充</mark>…`.
+- **Reader positioning**: the section-intro blockquote positions readers at
+  **普通高中畢業程度** (high-school-graduate level); 解講 and 補充知識點 are
+  written in plain language with proper nouns explained in context. Answers
+  follow the examining authority's announcements; explanations are the
+  author's synthesis.
+- Exam-session numbering ≠ book-subject numbering for intermediate level:
+  exam 中級第一科 = book Subject 3, 中級第二科 = Subject 4, 中級第三科 =
+  Subject 5. Source years present: 114年第四次 (初級第一/二科), 114年第二次
+  (中級第一/二/三科), 115年第一次 (初級第一科). When adding a set, file
+  questions under the chapter that teaches the topic.
 
 ## Authoring Principles
 
@@ -49,9 +116,11 @@
 - The README progress table was originally kept in sync automatically by
   `tools/sync_progress.py`; that tool was removed in commit `f97851c` and
   the table is maintained manually.
-- In `book_project/`, only sources, scripts, templates, `config.yaml`, and
-  reports are versioned; generated intermediates (converted chapters,
-  assembled book files, PDFs, renders) and `implementation_plan.md` are
+- In `book_project/`, only sources, scripts, templates, `config.yaml`, the
+  Mermaid toolchain configs (`tools/mermaid/*.json`), and the Mermaid
+  `package-lock.json` are versioned; generated intermediates (converted
+  chapters, assembled book files, PDFs, renders), per-subject **reports**,
+  Mermaid PNG **assets**, `node_modules/`, and `implementation_plan.md` are
   gitignored — see "Book Project Conventions" below.
 
 ## Licensing
@@ -65,12 +134,16 @@
 - **Source Markdown is read-only**: the pipeline never writes to the subject
   folders; conversions go to `subjects/*/chapters/` only.
 - **Generated artifacts are not versioned**: `chapters/*.typ`, `book_*.typ`,
-  output PDFs, and `preview_renders/` are rebuildable via `build.py` and
-  gitignored; only scripts, templates, `config.yaml`, and reports are
-  versioned.
-- **Reports are versioned**: each subject keeps `chapter_manifest.md`,
-  `content_audit.md`, `layout_audit.md`, and `print_preflight.md` under
-  `subjects/*/reports/`.
+  output PDFs, `preview_renders/`, per-subject `reports/`, Mermaid PNG
+  `assets/`, and `tools/mermaid/node_modules/` are rebuildable via
+  `build.py`/`analyze.py`/`validate.py`/`render_mermaid.py` and gitignored;
+  only scripts, templates, `config.yaml`, and the Mermaid toolchain configs
+  are versioned. (Correction 2026-12-10: reports were never versioned — the
+  `reports/` ignore entry dates back to the pipeline commit `9b725bd`.)
+- **Reports are regenerable audit artifacts**: each subject keeps
+  `chapter_manifest.md`, `content_audit.md`, `layout_audit.md`, and
+  `print_preflight.md` under `subjects/*/reports/` on disk; regenerate with
+  `analyze.py` / `validate.py` (they are not committed).
 - **Honest preflight marking**: PASS only for verified checks; unverified
   items (PDF/X-4, ICC, K100 CMYK, bleed, saddle-stitch thickness) stay
   PENDING with an explanation — never claim compliance (decision #11).

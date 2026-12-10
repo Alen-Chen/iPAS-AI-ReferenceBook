@@ -1,0 +1,9 @@
+{
+  "name": "ipas-mermaid-toolchain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mermaid 渲染工具鏈（@mermaid-js/mermaid-cli + Chromium），供 scripts/render_mermaid.py 调用",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0"
+  }
+}

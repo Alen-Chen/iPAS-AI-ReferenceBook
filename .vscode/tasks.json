@@ -2,6 +2,7 @@
   // iPAS AI 參考書出版建置管線（book_project/）
   // 完整管線：clean（清除生成產物）→ analyze（掃描／稽核）→ build（Markdown→Typst→PDF）
   //          → print（出血框／補頁／PDF-X3 候選）→ validate（印前驗證／報告）
+  // 所有工作一律操作完整五個科目（subject1～subject5），不提供單科目操作。
   // Python 直用 workspace 根目錄的 .venv；工作目錄固定在 book_project/。
   // 複合工作以 dependsOrder:"sequence" 確保依序執行；clean 必於 build 之前。
   "version": "2.0.0",
@@ -10,123 +11,64 @@
   },
   "tasks": [
     {
-      "label": "clean: 科目一（清除 chapters／book_*.typ／output）",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/clean.py --subject subject1",
-      "detail": "清除科目一生成產物（可由 build.py 自 Markdown 重產）；不動來源與 reports/",
-      "problemMatcher": []
-    },
-    {
-      "label": "clean: 科目二（清除 chapters／book_*.typ／output）",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/clean.py --subject subject2",
-      "detail": "清除科目二生成產物（可由 build.py 自 Markdown 重產）；不動來源與 reports/",
-      "problemMatcher": []
-    },
-    {
-      "label": "clean: 全部（兩科目生成產物＋preview_renders）",
+      "label": "clean: 全部五科目（清除 chapters／book_*.typ／output／reports＋preview_renders）",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python3 scripts/clean.py",
-      "detail": "清除兩科目生成產物與預覽渲染圖；不動來源／templates／config／reports/",
+      "detail": "清除全部五科目生成產物與預覽渲染圖；不動來源／templates／config／scripts/",
       "problemMatcher": []
     },
     {
       "label": "analyze: 全科目（Markdown 掃描＋內容稽核）",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python3 scripts/analyze.py",
-      "detail": "掃描兩科目 32 章 Markdown，產 chapter_manifest.md 與 content_audit.md；一次處理全部科目",
+      "detail": "掃描五科目 80 章 Markdown（各 16 章），產 chapter_manifest.md 與 content_audit.md；一次處理全部科目",
       "problemMatcher": []
     },
     {
-      "label": "build: 科目一（Markdown→Typst→印刷／預覽 PDF）",
+      "label": "render: 全部科目 Mermaid（渲染流程圖為 PNG）",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/build.py --subject subject1",
+      "command": "${workspaceFolder}/.venv/bin/python3 scripts/render_mermaid.py",
+      "detail": "將五科目 Markdown 的 mermaid 塊渲染為 PNG（增量快取於 subjects/<id>/assets/mermaid/）；build.py 建置時亦會自動呼叫，此為手動重新渲染用",
       "problemMatcher": []
     },
     {
-      "label": "build: 科目二（Markdown→Typst→印刷／預覽 PDF）",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/build.py --subject subject2",
-      "problemMatcher": []
-    },
-    {
-      "label": "build: 全部科目",
+      "label": "build: 全部科目（Markdown→Typst→印刷／預覽 PDF）",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python3 scripts/build.py",
+      "detail": "先渲染 mermaid 流程圖（增量快取），再 Markdown→Typst→印刷／預覽 PDF",
       "problemMatcher": []
     },
     {
-      "label": "print: 科目一（出血框＋補頁至 4 倍數＋PDF/X-3 候選）",
+      "label": "print: 全部科目（出血框＋補頁至 4 倍數＋PDF/X-3 候選）",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject1/output/book_print.pdf --out subjects/subject1/output/book_print.pdf --pdfx",
+      "command": "${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject1/output/book_print.pdf --out subjects/subject1/output/book_print.pdf --pdfx && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject2/output/book_print.pdf --out subjects/subject2/output/book_print.pdf --pdfx && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject3/output/book_print.pdf --out subjects/subject3/output/book_print.pdf --pdfx && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject4/output/book_print.pdf --out subjects/subject4/output/book_print.pdf --pdfx && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject5/output/book_print.pdf --out subjects/subject5/output/book_print.pdf --pdfx",
       "problemMatcher": []
     },
     {
-      "label": "print: 科目二（出血框＋補頁至 4 倍數＋PDF/X-3 候選）",
+      "label": "validate: 全部科目（印前驗證＋print_preflight／layout_audit）",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject2/output/book_print.pdf --out subjects/subject2/output/book_print.pdf --pdfx",
+      "command": "${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject1 --title \"人工智慧基礎概論：從原理到企業應用\" && ${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject2 --title \"生成式 AI 應用與規劃\" && ${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject3 --title \"人工智慧技術應用規劃\" && ${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject4 --title \"大數據處理分析與應用\" && ${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject5 --title \"機器學習技術與應用\"",
       "problemMatcher": []
     },
     {
-      "label": "validate: 科目一（印前驗證＋print_preflight／layout_audit）",
+      "label": "preview: 全部科目縮圖總覽（全頁 PNG 網格）",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject1 --title \"人工智慧基礎概論：從原理到企業應用\"",
+      "command": "${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject1/output/book_preview.pdf --out preview_renders/s1 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject2/output/book_preview.pdf --out preview_renders/s2 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject3/output/book_preview.pdf --out preview_renders/s3 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject4/output/book_preview.pdf --out preview_renders/s4 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject5/output/book_preview.pdf --out preview_renders/s5 --grid",
       "problemMatcher": []
     },
     {
-      "label": "validate: 科目二（印前驗證＋print_preflight／layout_audit）",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/validate.py --subject subject2 --title \"生成式 AI 應用與規劃\"",
-      "problemMatcher": []
-    },
-    {
-      "label": "preview: 科目一縮圖總覽（全頁 PNG 網格）",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject1/output/book_preview.pdf --out preview_renders/s1 --grid",
-      "problemMatcher": []
-    },
-    {
-      "label": "preview: 科目二縮圖總覽（全頁 PNG 網格）",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject2/output/book_preview.pdf --out preview_renders/s2 --grid",
-      "problemMatcher": []
-    },
-    {
-      "label": "完整建置: 科目一",
-      "detail": "clean → build → print → validate（科目一完整管線，依序執行）",
-      "dependsOn": [
-        "clean: 科目一（清除 chapters／book_*.typ／output）",
-        "build: 科目一（Markdown→Typst→印刷／預覽 PDF）",
-        "print: 科目一（出血框＋補頁至 4 倍數＋PDF/X-3 候選）",
-        "validate: 科目一（印前驗證＋print_preflight／layout_audit）"
-      ],
-      "dependsOrder": "sequence",
-      "problemMatcher": []
-    },
-    {
-      "label": "完整建置: 科目二",
-      "detail": "clean → build → print → validate（科目二完整管線，依序執行）",
-      "dependsOn": [
-        "clean: 科目二（清除 chapters／book_*.typ／output）",
-        "build: 科目二（Markdown→Typst→印刷／預覽 PDF）",
-        "print: 科目二（出血框＋補頁至 4 倍數＋PDF/X-3 候選）",
-        "validate: 科目二（印前驗證＋print_preflight／layout_audit）"
-      ],
-      "dependsOrder": "sequence",
-      "problemMatcher": []
-    },
-    {
-      "label": "完整建置: 全部科目",
-      "detail": "clean → analyze → 科目一管線 → 科目二管線（預設建置工作，Ctrl+Shift+B）",
+      "label": "完整建置: 全部五科目",
+      "detail": "clean → analyze → build → print → validate（五科目完整管線，依序執行；預設建置工作 Ctrl+Shift+B）",
       "group": {
         "kind": "build",
         "isDefault": true
       },
       "dependsOn": [
-        "clean: 全部（兩科目生成產物＋preview_renders）",
+        "clean: 全部五科目（清除 chapters／book_*.typ／output／reports＋preview_renders）",
         "analyze: 全科目（Markdown 掃描＋內容稽核）",
-        "完整建置: 科目一",
-        "完整建置: 科目二"
+        "build: 全部科目（Markdown→Typst→印刷／預覽 PDF）",
+        "print: 全部科目（出血框＋補頁至 4 倍數＋PDF/X-3 候選）",
+        "validate: 全部科目（印前驗證＋print_preflight／layout_audit）"
       ],
       "dependsOrder": "sequence",
       "problemMatcher": []
