@@ -8,7 +8,7 @@
 - Chapters: **80 / 80 done** (Subject 1: 16/16, Subject 2: 16/16, Subject 3: 16/16, Subject 4: 16/16, Subject 5: 16/16)
 - Course outlines: 5 / 5 done
 - Reference-book TOCs: 5 / 5 done (Subject 1 TOC is the 2nd edition)
-- Past-exam question banks (習題): **6 sets / 300 questions done** (embedded in 62 chapter files; layout redesigned 2026-12-10 — sequential numbering, per-question source `[114年第四次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning; decision #18). Sets: 114年第四次初級第一科 & 第二科, 114年第二次中級第一/二/三科, 115年第一次初級第一科
+- Past-exam question banks (習題): **9 sets / 450 questions done** (embedded in chapter files; layout per decision #18 — sequential numbering, per-question source `[115年第二次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning). Sets: 114年第四次初級第一科 & 第二科, 114年第二次中級第一/二/三科, 115年第一次初級第一科 & 第二科, 115年第二次初級第一科 & 第二科. New sets (7–9, 2026-12-10) inserted via `insert_examples_v2.py` (new-format script with duplicate-insert guard); 10 exam sets remain (see `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md`). **Full book rebuild pending until all sets are in.**
 - Appendices: 0 / 5 (Subject 1 appendices A-E planned; Subjects 3-5 also list planned appendices in their TOCs)
 - README: updated 2026-12-08 to cover all 5 subjects (badge 80/80); committed in `e0f83a97`
 - Book production (`book_project/` Typst pipeline): ✅ **all 5 subjects built**

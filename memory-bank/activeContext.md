@@ -8,13 +8,20 @@
 - The repository holds **5 subjects / 80 chapters**: junior Subjects 1-2
   (32 chapters) and intermediate Subjects 3-5 (48 chapters). Every subject
   has its 16 chapters + course outline + reference-book TOC.
-- **Past-exam question banks added 2026-12-10**: 6 official exam
-  sets (50 questions each, 300 total) are embedded as `## 習題` sections
-  (renamed from `## 考古題例題`, decision #17) inside 62 chapter files,
+- **Past-exam question banks added 2026-12-10**: now **9 official exam sets (50 questions each, 450 total)** embedded as `## 習題` sections
+  (renamed from `## 考古題例題`, decision #17) inside chapter files,
   with `**答案**`, `**解講**`, and `<mark>補充</mark>` supplementary
   knowledge points. Exam session numbering ≠ book subject numbering for
   intermediate level (exam 中級第一/二/三科 = book Subjects 3/4/5). See
-  decision #15.
+  decision #15. Sets 7–9 (115年第一次初級第二科, 115年第二次初級第一/二科)
+  were added 2026-12-10 with the new-format script
+  `insert_examples_v2.py` (in `/mnt/sdcard/IPAS_AI_考古題/_pipeline/`,
+  outside the repo): it appends `:::exam` cards continuing per-chapter
+  sequential numbering, creates the `## 習題` section (with intro
+  blockquote) before the footer when absent, and refuses double insertion
+  of the same session label. Progress tracker: `RESUME.md` in the same
+  folder (9/19 done, 10 pending). **Book PDFs are stale relative to the
+  Markdown until a full rebuild is run after the remaining sets land.**
 - **習題 layout redesigned 2026-12-10 (decision #18)**: questions are now
   numbered **sequentially 1,2,3…** per chapter (the `### <exam-session>`
   group headings removed); each question carries a **source annotation
