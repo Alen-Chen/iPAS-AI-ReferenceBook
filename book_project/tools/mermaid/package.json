@@ -4,6 +4,10 @@
   "private": true,
   "description": "Mermaid 渲染工具鏈（@mermaid-js/mermaid-cli + Chromium），供 scripts/render_mermaid.py 调用",
   "dependencies": {
-    "@mermaid-js/mermaid-cli": "^12.2.0"
+    "@mermaid-js/mermaid-cli": "^12.2.0",
+    "mermaid": "^12.4.1"
+  },
+  "allowScripts": {
+    "puppeteer@25.19.0": true
   }
 }
