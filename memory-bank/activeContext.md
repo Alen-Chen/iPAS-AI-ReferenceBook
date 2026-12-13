@@ -176,8 +176,15 @@
    ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned
    errata/glossary/regulation/bibliography/schedule appendices removed
    2026-12-12 per user instruction). Included in the PDF via
-   `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). Subjects
-   3-5 still list planned appendices in their TOCs.
+   `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline).
+   **Subjects 2–5 done 2026-12-13** (imitating commit `a96bda3`): each has
+   `科目X_附錄_課後練習參考答案.md` — all 16 chapters' 課後練習 答案與解析
+   moved here; chapters carry the pointer note 「收錄於附錄 A」. Kept
+   in-chapter: Subject 2 ch.7/12 `7.4/12.4 複習題強化練習` answers,
+   Subject 5 ch.16 `16.3 綜合模擬評量` 解析, and all `## 習題` past-exam
+   answers. Each TOC's ## 附錄 now lists only 附錄 A：課後練習參考答案
+   (planned mock-exam appendices removed, same as Subject 1);
+   `appendix_glob: 科目X_附錄_*.md` added to config.yaml for subjects 2–5.
 6. (Optional) Consider linking the publishing pipeline (`book_project/`)
    from the root README; consider documenting the 考古題例題 sections and
    `<mark>補充</mark>` marker in the root README 編撰方式 section.

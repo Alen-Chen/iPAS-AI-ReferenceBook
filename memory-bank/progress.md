@@ -9,7 +9,7 @@
 - Course outlines: 5 / 5 done
 - Reference-book TOCs: 5 / 5 done (Subject 1 TOC is the 2nd edition)
 - Past-exam question banks (習題): **9 sets / 450 questions done** (embedded in chapter files; layout per decision #18 — sequential numbering, per-question source `[115年第二次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning). Sets: 114年第四次初級第一科 & 第二科, 114年第二次中級第一/二/三科, 115年第一次初級第一科 & 第二科, 115年第二次初級第一科 & 第二科. New sets (7–9, 2026-12-10) inserted via `insert_examples_v2.py` (new-format script with duplicate-insert guard); 10 exam sets remain (see `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md`). **Full book rebuild pending until all sets are in.**
-- Appendices: Subject 1 **附錄 A「課後練習參考答案」** (`科目一_附錄_課後練習參考答案.md`; all 16 chapters done 2026-12-12 — ch.1–9 full answers written here; ch.10–15 full 解析 moved here from the chapters, which now carry pointer notes 「收錄於附錄 A」; ch.16 notes its 16.8 綜合練習). Listed in Subject 1 TOC under ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned errata/glossary/regulation/bibliography/schedule appendices removed 2026-12-12 per user instruction). Included in the PDF via `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). Subjects 3-5 still list planned appendices in their TOCs
+- Appendices: Subject 1 **附錄 A「課後練習參考答案」** (`科目一_附錄_課後練習參考答案.md`; all 16 chapters done 2026-12-12 — ch.1–9 full answers written here; ch.10–15 full 解析 moved here from the chapters, which now carry pointer notes 「收錄於附錄 A」; ch.16 notes its 16.8 綜合練習). Listed in Subject 1 TOC under ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned errata/glossary/regulation/bibliography/schedule appendices removed 2026-12-12 per user instruction). Included in the PDF via `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). **Subjects 2–5 same appendix done 2026-12-13** (imitating commit `a96bda3`): `科目X_附錄_課後練習參考答案.md` for each subject — all 16 chapters' 課後練習 答案與解析 moved from the chapters, which carry pointer notes 「收錄於附錄 A」; 7.4/12.4 複習題強化練習 answers (S2 ch.7/12), 16.3 綜合模擬評量 解析 (S5 ch.16) and all 習題 past-exam answers kept in-chapter. Each TOC lists only 附錄 A (planned mock-exam appendices removed, same as Subject 1); `appendix_glob` added to config.yaml for subjects 2–5
 - README: updated 2026-12-08 to cover all 5 subjects (badge 80/80); committed in `e0f83a97`
 - Book production (`book_project/` Typst pipeline): ✅ **all 5 subjects built**
   (full rebuild 2026-12-10); print + preview + PDF/X-3 candidate PDFs for all
@@ -179,8 +179,12 @@
     Subject 1 keeps only this appendix — planned appendices (errata
     cross-reference, glossary, regulation quick-ref, bibliography, teaching
     schedule) removed 2026-12-12 per user instruction
-13. [ ] Subjects 3-5 appendices (mock exams, answer keys, guide cross-reference
-    tables) — planned in each TOC
+13. [x] Subjects 2–5 附錄 A「課後練習參考答案」— done 2026-12-13 (imitating
+    commit `a96bda3`): all 64 chapters' 課後練習 答案與解析 moved to
+    `科目X_附錄_課後練習參考答案.md`; chapters carry pointer notes; each
+    TOC's ## 附錄 now lists only 附錄 A — the previously planned mock-exam /
+    cross-reference appendices were removed from the TOCs (same treatment as
+    Subject 1); `appendix_glob` added to config.yaml for subjects 2–5
 14. [ ] (Optional) Rewrite 習題 解講/補充知識點 to full high-school-graduate
     level — the 2026-12-10 pass updated section intros/framing only; the
     existing explanatory text was kept
