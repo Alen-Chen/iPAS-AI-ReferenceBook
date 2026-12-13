@@ -169,8 +169,15 @@
 4. Obtain printer confirmations: PDF/X version, ICC profile, K100 CMYK
    conversion, bleed requirement, saddle-stitch thickness — then finalize
    `print_preflight.md` (never mark PENDING items PASS without verification).
-5. Subject 1 appendices A-E are still "planned" (see Subject 1 TOC); Subjects
-   3-5 also list planned appendices in their TOCs.
+5. Subject 1 附錄 A「課後練習參考答案」(`科目一_附錄_課後練習參考答案.md`;
+   all 16 chapters done 2026-12-12 — ch.1–9 full answers written here;
+   ch.10–15 full 解析 moved here from the chapters, which now carry pointer
+   notes; ch.16 notes its 16.8 綜合練習). Listed in Subject 1 TOC under
+   ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned
+   errata/glossary/regulation/bibliography/schedule appendices removed
+   2026-12-12 per user instruction). Included in the PDF via
+   `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). Subjects
+   3-5 still list planned appendices in their TOCs.
 6. (Optional) Consider linking the publishing pipeline (`book_project/`)
    from the root README; consider documenting the 考古題例題 sections and
    `<mark>補充</mark>` marker in the root README 編撰方式 section.

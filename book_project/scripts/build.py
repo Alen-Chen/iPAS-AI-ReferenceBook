@@ -44,12 +44,36 @@ def convert_chapters(book_cfg: dict, config: dict, subject_dir: Path) -> list:
     return result
 
 
+def convert_appendices(book_cfg: dict, config: dict, subject_dir: Path) -> list:
+    """轉換附錄檔回 chapters/appendixNN.typ，回傳 [(h1, filename), ...]。
+
+    附錄檔由 config 的 appendix_glob 指定（如「科目一_附錄_*.md」）；
+    未設定 appendix_glob 或無相符檔案時回傳空清單（不影響既有章節建置）。
+    """
+    appendix_glob = book_cfg.get("appendix_glob")
+    if not appendix_glob:
+        return []
+    source_dir = (PROJECT_DIR / book_cfg["source_dir"]).resolve()
+    files = sorted(source_dir.glob(appendix_glob))
+    if not files:
+        return []
+    chapters_dir = subject_dir / "chapters"
+    chapters_dir.mkdir(parents=True, exist_ok=True)
+    assets_dir = subject_dir / "assets" / "mermaid"
+    result = []
+    for i, f in enumerate(files, start=1):
+        fn = f"appendix{i:02d}.typ"
+        _, h1 = convert_chapter_file(f, chapters_dir / fn, assets_dir=assets_dir)
+        result.append((h1, fn))
+    return result
+
+
 def esc(s: str) -> str:
     """Typst 字串跳脫（雙引號、反斜線）。"""
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list) -> str:
+def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list, appendices: list) -> str:
     page = config["page"]
     fs = config["font_sizes"]
     fonts = config["fonts"]
@@ -86,6 +110,17 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list)
             f']'
         )
     chapters_code = "\n".join(chap_lines)
+
+    # ── 附錄呼叫（接於正文之後，沿用正文阿拉伯頁碼；first 預設 false 會自動換頁）──
+    appendix_lines = []
+    for h1, fn in appendices:
+        appendix_lines.append(
+            f'#chapter("{esc(h1)}", "{short}")[\n'
+            f'  #include "chapters/{fn}"\n'
+            f']'
+        )
+    appendix_code = "\n".join(appendix_lines)
+    body_code = chapters_code + (("\n\n" + appendix_code) if appendix_code else "")
 
     typst = f'''// book.typ — 由 build.py 自動產生（{"印刷版 bleed=true" if bleed else "預覽版 bleed=false"}）。勿手改。
 #import "../../templates/styles.typ": chapter-accent, body-color, secondary-color, info-bg, exam-accent, rule-color, code-bg, quote-box, info-box, mark-extend, mark-supplement
@@ -198,7 +233,7 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list)
   #if calc.even(here().page()) [#align(left)[#counter(page).display("1")]] else [#align(right)[#counter(page).display("1")]]
 ])
 
-{chapters_code}
+{body_code}
 '''
     # 前置頁 email 含 @（Typst 參考字元），跳脫為 \@（chr(92) = 反斜線）
     typst = typst.replace("iPAS@itri.org.tw", "iPAS" + chr(92) + "@itri.org.tw")
@@ -230,11 +265,14 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
         return False
     chapters = convert_chapters(book_cfg, config, subject_dir)
     print(f"[build] 已轉換 {len(chapters)} 章")
+    appendices = convert_appendices(book_cfg, config, subject_dir)
+    if appendices:
+        print(f"[build] 已轉換 {len(appendices)} 個附錄")
 
     ok = True
     for variant in variants:
         bleed = (variant == "print")
-        typ = generate_book_typ(book_cfg, config, bleed, chapters)
+        typ = generate_book_typ(book_cfg, config, bleed, chapters, appendices)
         book_typ_path = subject_dir / f"book_{variant}.typ"
         book_typ_path.write_text(typ, encoding="utf-8")
         if variant == "print":

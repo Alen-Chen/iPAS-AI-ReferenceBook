@@ -9,6 +9,7 @@ books:
     subtitle: "iPAS AI 應用規劃師（初級）科目一 參考書"
     short_title: "iPAS 科目一 人工智慧基礎概論"   # 偶數頁頁眉
     chapter_glob: "科目一_參考書_第*章_*.md"
+    appendix_glob: "科目一_附錄_*.md"   # 附錄：收於正文之後、沿用正文阿拉伯頁碼
     # 前置頁素材（僅使用既有內容，不編造）
     front_matter_sources:
       - ../README.md

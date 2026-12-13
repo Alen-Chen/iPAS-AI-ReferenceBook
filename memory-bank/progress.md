@@ -9,7 +9,7 @@
 - Course outlines: 5 / 5 done
 - Reference-book TOCs: 5 / 5 done (Subject 1 TOC is the 2nd edition)
 - Past-exam question banks (習題): **9 sets / 450 questions done** (embedded in chapter files; layout per decision #18 — sequential numbering, per-question source `[115年第二次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning). Sets: 114年第四次初級第一科 & 第二科, 114年第二次中級第一/二/三科, 115年第一次初級第一科 & 第二科, 115年第二次初級第一科 & 第二科. New sets (7–9, 2026-12-10) inserted via `insert_examples_v2.py` (new-format script with duplicate-insert guard); 10 exam sets remain (see `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md`). **Full book rebuild pending until all sets are in.**
-- Appendices: 0 / 5 (Subject 1 appendices A-E planned; Subjects 3-5 also list planned appendices in their TOCs)
+- Appendices: Subject 1 **附錄 A「課後練習參考答案」** (`科目一_附錄_課後練習參考答案.md`; all 16 chapters done 2026-12-12 — ch.1–9 full answers written here; ch.10–15 full 解析 moved here from the chapters, which now carry pointer notes 「收錄於附錄 A」; ch.16 notes its 16.8 綜合練習). Listed in Subject 1 TOC under ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned errata/glossary/regulation/bibliography/schedule appendices removed 2026-12-12 per user instruction). Included in the PDF via `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). Subjects 3-5 still list planned appendices in their TOCs
 - README: updated 2026-12-08 to cover all 5 subjects (badge 80/80); committed in `e0f83a97`
 - Book production (`book_project/` Typst pipeline): ✅ **all 5 subjects built**
   (full rebuild 2026-12-10); print + preview + PDF/X-3 candidate PDFs for all
@@ -173,16 +173,15 @@
    `requirements.txt` Python-version comment
 11. [ ] Printer confirmations: PDF/X version, ICC profile, K100 CMYK, bleed,
    saddle-stitch thickness → finalize `print_preflight.md`
-12. [ ] Subject 1 Appendix A: official exercise questions & errata
-   cross-reference
-13. [ ] Subject 1 Appendix B: Chinese-English glossary
-14. [ ] Subject 1 Appendix C: AI governance & data-privacy regulation quick
-    reference (extended)
-15. [ ] Subject 1 Appendix D: recommended bibliography
-16. [ ] Subject 1 Appendix E: 16-week teaching schedule & chapter mapping
-17. [ ] Subjects 3-5 appendices (mock exams, answer keys, guide cross-reference
+12. [x] Subject 1 附錄 A「課後練習參考答案」— all 16 chapters done 2026-12-12
+    (ch.1–9 full answers written here; ch.10–15 full 解析 moved here from the
+    chapters, which now carry pointer notes; ch.16 notes its 16.8 綜合練習).
+    Subject 1 keeps only this appendix — planned appendices (errata
+    cross-reference, glossary, regulation quick-ref, bibliography, teaching
+    schedule) removed 2026-12-12 per user instruction
+13. [ ] Subjects 3-5 appendices (mock exams, answer keys, guide cross-reference
     tables) — planned in each TOC
-18. [ ] (Optional) Rewrite 習題 解講/補充知識點 to full high-school-graduate
+14. [ ] (Optional) Rewrite 習題 解講/補充知識點 to full high-school-graduate
     level — the 2026-12-10 pass updated section intros/framing only; the
     existing explanatory text was kept
 
