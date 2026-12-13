@@ -19,7 +19,10 @@ _INLINE_RE = re.compile(
     r"(?P<code>`[^`]+`)"
     r"|(?P<bold>\*\*.+?\*\*)"
     r"|(?P<bold2>__.+?__)"
-    r"|(?P<italic>\*[^*\n]+?\*)"
+    # 斜體：星號不得緊鄰拉丁／數字（否則為乘法 * 而非斜體標記，如 4*num_epochs；
+    # 誤判會轉出 _..._ 且底線落在詞內，違反 Typst 強調規則導致未閉合錯誤）。
+    # CJK 相鄰之斜體（如 *引用聲明：…*）仍正常匹配。
+    r"|(?P<italic>(?<![0-9A-Za-z])\*[^*\n]+?\*(?![0-9A-Za-z]))"
     r"|(?P<italic2>(?<![\w])_[^_\n]+?(?![\w]))"
     r"|(?P<mark><mark>.*?</mark>)"
 )
@@ -87,6 +90,10 @@ class MarkdownToTypst:
     def _escape_plain(self, text: str) -> str:
         for ch, esc in _SPECIAL.items():
             text = text.replace(ch, esc)
+        # Typst 將 // 視為行註解起首：內容塊 [ ] 內會吞掉右括號（語法錯誤），
+        # 純 markup 則 silently 截掉该行剩餘文字。跳脫為 \/ 保留字面斜線
+        # （如 Python 地板除法 //、URL）。行內碼與程式碼塊不走此路徑，不受影響。
+        text = text.replace("//", r"\/\/")
         return text
 
     def _convert_inline(self, text: str) -> str:
@@ -209,17 +216,20 @@ class MarkdownToTypst:
     def _emit_exam_question(self, seq, source, question, options):
         # :::exam 容器 → #exam-question() 題目卡。題目／選項經 _cell（行內轉換＋跳脫 [ ]）；
         # 出處為 Typst 字串（跳脫反斜線與雙引號）。
+        # 無選項題目（選項見附圖者）輸出空陣列 ()；不可留懸空逗號（Typst 語法錯誤）。
         q = self._cell(question)
         src = source.replace("\\", "\\\\").replace('"', '\\"')
-        opt_lines = ",\n".join(f"    [{self._cell(o)}]" for o in options)
+        if options:
+            opt_lines = ",\n".join(f"    [{self._cell(o)}]" for o in options)
+            opts_block = f"  (\n{opt_lines},\n  )\n"
+        else:
+            opts_block = "  ()\n"
         return (
             "#exam-question(\n"
             f"  {seq},\n"
             f'  "{src}",\n'
             f"  [{q}],\n"
-            "  (\n"
-            f"{opt_lines},\n"
-            "  )\n"
+            f"{opts_block}"
             ")"
         )
 
