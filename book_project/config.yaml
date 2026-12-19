@@ -81,22 +81,25 @@ page:
 
 # 字級（pt）
 font_sizes:
-  chapter_title: 26      # 章節開頁標題（25–28 範圍）
-  h1: 17                 # 第一層標題（章內 ## 節）
-  h2: 14                 # 第二層標題（### 小節）
+  chapter_title: 24      # 章標題（規範 20–24）
+  h1: 17                 # 第一層標題（章內 ## 節；規範 15–17）
+  h2: 13                 # 第二層標題（### 小節；規範 12–13）
   h3: 12                 # 第三層標題
-  body: 10.5
-  table: 9.5
-  caption: 9
-  header: 8
-  page_number: 9
-  note: 9
+  body: 10.5             # 正文（規範 10–10.5）
+  table: 9.5             # 表格內容（規範 8.5–9.5）
+  caption: 9             # 圖說（規範 8–9）
+  header: 8              # 頁眉
+  page_number: 8         # 頁碼（規範 8）
+  note: 9                # 註解（規範 8–9）
+  code_block: 8.5        # 區塊程式碼（規範 8.5–9）
+  code_inline: 9         # 行內程式碼（規範 8.5–9）
 
 # 字體堆疊（fontconfig 解析）
 fonts:
-  body: ["Noto Serif CJK TC", "Noto Sans CJK TC", "Noto Sans"]
+  body: ["Noto Sans CJK TC", "Noto Sans"]
   heading: ["Noto Sans CJK TC", "Noto Sans"]
-  code: ["Noto Sans Mono CJK TC", "Noto Sans Mono"]
+  code: ["JetBrainsMono NF", "Noto Sans Mono CJK TC", "Noto Sans Mono"]
+  quote: ["Noto Serif CJK TC", "Noto Serif"]
 
 # 色彩系統（黑白為主；彩色须可灰階辨識）
 colors:

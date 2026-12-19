@@ -15,21 +15,26 @@
 
 ```
 book_project/
-├── config.yaml                 # 兩科目設定（書名、作者、字型、章節順序）
+├── config.yaml                 # 科目設定（書名、作者、字型、字級、章節順序）
 ├── requirements.txt            # Python 依賴（見「依賴與安裝」）
+├── FONTS.md                    # 字型授權與管理（OFL 1.1、版本、嵌入權限）
+├── QA_CHECKLIST.md             # 品質驗收清單（規範 §11）
 ├── subjects/
 │   ├── subject1/               # 科目一
 │   │   ├── chapters/           # 由 Markdown 轉換的 chapterNN.typ
-│   │   ├── output/             # book_print.pdf / book_preview.pdf / PDF-X3 候選
+│   │   ├── assets/mermaid/     # 流程圖渲染（<hash>.png 供 PDF、<hash>.svg 供 EPUB）
+│   │   ├── output/             # book_print.pdf / book_preview.pdf / book.epub
 │   │   └── reports/            # chapter_manifest / content_audit / layout_audit / print_preflight
-│   └── subject2/               # 科目二（同結構）
-├── templates/                  # styles.typ / chapter.typ（手寫來源；book 組裝檔由 build.py 生成）
+│   └── subject2..5/            # 科目二～五（同結構）
+├── templates/                  # styles.typ / chapter.typ / epub.css（手寫來源；book 組裝檔由 build.py 生成）
 ├── scripts/
 │   ├── clean.py                # 清除生成產物（chapters／book_*.typ／output／reports／preview_renders）
 │   ├── analyze.py              # Phase 1：掃描 Markdown、產 chapter_manifest + content_audit
 │   ├── md2typst.py             # Markdown → Typst 轉換器
 │   ├── build.py                # Phase 2–3：組裝 book.typ 並編譯兩版 PDF
-│   ├── make_print_pdf.py       # 印前：出血框、補頁至 4 倍數、PDF/X-3 候選
+│   ├── build_epub.py           # EPUB 3 管線：Markdown → Pandoc → book.epub（重排、SVG 流程圖）
+│   ├── render_mermaid.py       # Mermaid 流程圖渲染（PNG 供 PDF、--svg 供 EPUB）
+│   ├── make_print_pdf.py       # 印前：出血框、補頁至 4 倍數
 │   ├── validate.py             # Phase 4：印前驗證、產 print_preflight.md
 │   └── render_preview.py       # PDF → PNG 視覺檢查
 └── README.md
@@ -58,12 +63,20 @@ python3 -m pip install -r requirements.txt
 |---|---|---|
 | Typst CLI | 編譯 `.typ` → PDF（build.py） | `cargo install typst-cli` 或官方二進位檔 |
 | poppler-utils | `pdffonts`（validate.py）、`pdftoppm`（render_preview.py） | `apt install poppler-utils` |
-| Ghostscript | PDF/X-3 候選檔（`make_print_pdf.py --pdfx`，選用） | `apt install ghostscript` |
 
 ### 字型
 
-Noto Serif CJK TC、Noto Sans CJK TC、Noto Sans Mono CJK TC（fontconfig 可解析）。
+依「中文技術書籍字型與排版規範」§2，全部採 SIL OFL 1.1 授權字型（fontconfig 可解析）：
+
+| 用途 | Typst 使用名稱 | 版本 |
+|---|---|---|
+| 正文／標題／表格 | Noto Sans CJK TC（思源黑體） | 2.004 |
+| 程式碼 | JetBrainsMono NF（JetBrains Mono 2.304 + Nerd Fonts 3.5.1） | — |
+| 程式碼中文 fallback | Noto Sans Mono CJK TC | 2.004 |
+| 引用框 | Noto Serif CJK TC（思源宋體） | 2.003 |
+
 缺字時 Typst 會以替代字型補齊並產生警告，破壞繁中排版；建置前請確認字體已安裝。
+字型授權、版本與嵌入權限詳見 [`FONTS.md`](FONTS.md)。
 
 ### 版控邊界
 
@@ -75,7 +88,7 @@ Noto Serif CJK TC、Noto Sans CJK TC、Noto Sans Mono CJK TC（fontconfig 可解
 ```bash
 # 0. 需求：見上方「依賴與安裝」——
 #    python3 -m pip install -r requirements.txt
-#    系統工具：typst CLI、poppler-utils、Ghostscript（PDF/X 候選，選用）。
+#    系統工具：typst CLI、poppler-utils。
 #    字型：Noto Serif/Sans/Mono CJK TC。
 
 # 清除舊生成產物（手動建置時建議；VSCode「完整建置」工作會自動先執行此步）
@@ -88,17 +101,21 @@ python3 scripts/analyze.py            # 或加 --check 僅稽核不寫檔
 python3 scripts/build.py                 # 全部科目
 python3 scripts/build.py --subject subject1   # 或單一科目
 
-# 3. 印前後處理（出血框、補頁、PDF/X-3 候選）
+# 3. 印前後處理（出血框、補頁）
 python3 scripts/make_print_pdf.py --in subjects/subject1/output/book_print.pdf \
-    --out subjects/subject1/output/book_print.pdf --pdfx
+    --out subjects/subject1/output/book_print.pdf
 python3 scripts/make_print_pdf.py --in subjects/subject2/output/book_print.pdf \
-    --out subjects/subject2/output/book_print.pdf --pdfx
+    --out subjects/subject2/output/book_print.pdf
 
 # 4. Phase 4 驗證（產 print_preflight.md）
 python3 scripts/validate.py --subject subject1 --title "人工智慧基礎概論：從原理到企業應用"
 python3 scripts/validate.py --subject subject2 --title "生成式 AI 應用與規劃"
 
-# 5. 視覺檢查（渲染頁面為 PNG）
+# 5. EPUB 3（重排版；含 SVG 流程圖、epub.css 樣式）
+python3 scripts/build_epub.py                 # 全部科目
+python3 scripts/build_epub.py --subject subject1   # 或單一科目
+
+# 6. 視覺檢查（渲染頁面為 PNG）
 python3 scripts/render_preview.py --pdf subjects/subject1/output/book_preview.pdf \
     --out preview_renders/s1 --pages 1,14,16,46
 ```
@@ -128,9 +145,11 @@ Python 直用 `.venv`）：
 ## 設計系統（templates/styles.typ）
 
 - 色彩：正文 100% 黑、章節標題深藍、資訊框淺灰、程式碼底灰。
-- 字級：章節開頁 25pt、一層 17pt、二層 14pt、三層 12pt、正文 10.5pt、表格 9pt。
+- 字型：正文／標題 Noto Sans CJK TC、程式碼 JetBrainsMono NF、引用框 Noto Serif CJK TC（見 [`FONTS.md`](FONTS.md)）。
+- 字級（依排版規範 §3，`config.yaml` `font_sizes` 統一管理）：章標題 24pt、一層 17pt、二層 13pt、三層 12pt、正文 10.5pt、表格 9.5pt、程式碼 8.5pt（行內 9pt）、頁碼 8pt。
 - 行距 1.55、標題不孤行（`par-first-inset`/`break` 控制）。
 - 資訊框：考試重點／核心觀念／名詞解釋／實務案例／注意事項／常見錯誤（沿用原稿標記）。
+- EPUB 樣式見 `templates/epub.css`（重排、程式碼橫向捲動、表格行動可讀）。
 
 ## 待印刷廠確認（見 reports/print_preflight.md）
 

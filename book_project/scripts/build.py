@@ -139,12 +139,12 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list,
 #set par(leading: {para["leading"]}em, justify: {str(para["justify"]).lower()})
 
 // ── 樣式規則 ──
-#show raw.where(block: false): set text(font: ({code_font}), size: 9.5pt)
+#show raw.where(block: false): set text(font: ({code_font}), size: {fs["code_inline"]}pt)
 #show raw.where(block: true): it => block(
   above: 8pt, below: 8pt, inset: 6pt,
   fill: code-bg, radius: 3pt, width: 100%
 )[
-  #set text(font: ({code_font}), size: 7pt)
+  #set text(font: ({code_font}), size: {fs["code_block"]}pt)
   #it
 ]
 #show table: set text(size: {fs["table"]}pt)
@@ -172,7 +172,7 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list,
 
 // ── 書名頁（無頁碼）──
 #align(center + horizon)[
-  #text(font: ({head_font}), size: 25pt, fill: chapter-accent, weight: "bold")[{title}]
+  #text(font: ({head_font}), size: 28pt, fill: chapter-accent, weight: "bold")[{title}]
   #v(12pt)
   #text(size: 13pt)[{subtitle}]
   #v(40pt)
@@ -187,12 +187,6 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list,
   #text(size: 10.5pt)[Copyright © 2026 {author}]
   #v(8pt)
   #text(size: 10pt)[本著作採創用 CC 姓名標示－非商業性－相同方式分享 4.0 授權釋出（CC BY-NC-SA 4.0）。]
-  #v(14pt)
-  #text(size: 10pt)[出版社：待補]
-  #v(4pt)
-  #text(size: 10pt)[ISBN：待補]
-  #v(4pt)
-  #text(size: 10pt)[出版日期：待補]
   #v(20pt)
   #text(size: 9pt, fill: secondary-color)[
     重要聲明：本書為獨立編撰的學習資源，與財團法人工業技術研究院（iTRI）、iPAS 能力鑑定計畫或任何認證主辦單位，均無隸屬、授權或背書關係。「iPAS」「AI 應用規劃師」等名稱與商標屬各權利人所有，本書僅以描述性方式提及。本書僅供學習與複習參考，非正式教材或題庫；實際考試內容與範圍以當年度考試簡章公告為準（官方聯繫窗口：iPAS@itri.org.tw）。

@@ -147,7 +147,7 @@ class MarkdownToTypst:
         ncols = max(len(header), max((len(r) for r in body), default=0))
         lines = ["#table(", f"  columns: {ncols},", "  inset: 5pt,",
                  '  stroke: 0.5pt + rgb("#BBBBBB"),', "  align: left + top,"]
-        hdr_cells = ", ".join("[" + self._cell(c) + "]" for c in header)
+        hdr_cells = ", ".join('[#text(weight: "bold")[' + self._cell(c) + ']]' for c in header)
         lines.append("  table.header(" + hdr_cells + "),")
         for row in body:
             row = (row + [""] * ncols)[:ncols]

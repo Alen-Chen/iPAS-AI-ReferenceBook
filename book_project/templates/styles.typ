@@ -11,12 +11,17 @@
 #let code-bg = rgb("#F5F5F5")          // 程式碼背景
 
 // ── 引用框（指引原文、版本說明等）──
+// 引用文字依規範 §2.2 使用宋體（Noto Serif TC）；與 config.yaml fonts.quote 一致。
+#let serif-font = ("Noto Serif CJK TC", "Noto Serif")
 #let quote-box(body) = block(
   above: 6pt, below: 6pt,
   inset: 10pt,
   fill: rgb("#F7F7F7"),
   stroke: (left: 3pt + chapter-accent),
-)[#body]
+)[
+  #set text(font: serif-font)
+  #body
+]
 
 // ── 資訊框（考試重點／核心觀念／名詞解釋／實務案例／注意事項／常見錯誤）──
 // 僅用於原稿已有明確標記者；kind 為標籤文字，不重新定義一般文字。

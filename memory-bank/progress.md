@@ -1,20 +1,23 @@
 # Progress
 
-> Last updated: 2026-12-10 (synced after the 習題 layout redesign +
-> 複習題 body-text fix, decision #18; full 5-subject rebuild + revalidation)
+> Last updated: 2026-12-20 (synced after all 19 past-exam sets landed,
+> 附錄 A for all 5 subjects, typography-spec alignment + EPUB 3 pipeline,
+> and a full 5-subject PDF + EPUB rebuild; decisions #19–21)
 
 ## Overview
 
 - Chapters: **80 / 80 done** (Subject 1: 16/16, Subject 2: 16/16, Subject 3: 16/16, Subject 4: 16/16, Subject 5: 16/16)
 - Course outlines: 5 / 5 done
 - Reference-book TOCs: 5 / 5 done (Subject 1 TOC is the 2nd edition)
-- Past-exam question banks (習題): **9 sets / 450 questions done** (embedded in chapter files; layout per decision #18 — sequential numbering, per-question source `[115年第二次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning). Sets: 114年第四次初級第一科 & 第二科, 114年第二次中級第一/二/三科, 115年第一次初級第一科 & 第二科, 115年第二次初級第一科 & 第二科. New sets (7–9, 2026-12-10) inserted via `insert_examples_v2.py` (new-format script with duplicate-insert guard); 10 exam sets remain (see `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md`). **Full book rebuild pending until all sets are in.**
+- Past-exam question banks (習題): **19 sets / 950 questions done** (embedded in chapter files; layout per decision #18 — sequential numbering, per-question source `[115年第二次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning). Per-subject: Subject 1 = 250 (5 sets), Subject 2 = 250 (5 sets), Subject 3 = 150 (3 sets), Subject 4 = 150 (3 sets), Subject 5 = 150 (3 sets); 73 chapters carry a `## 習題` section. All 19 sets inserted via `insert_examples_v2.py` (new-format script with duplicate-insert guard); the tracker `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md` shows **19/19 complete**. Full 5-subject PDF + EPUB rebuild done 2026-12-20.
 - Appendices: Subject 1 **附錄 A「課後練習參考答案」** (`科目一_附錄_課後練習參考答案.md`; all 16 chapters done 2026-12-12 — ch.1–9 full answers written here; ch.10–15 full 解析 moved here from the chapters, which now carry pointer notes 「收錄於附錄 A」; ch.16 notes its 16.8 綜合練習). Listed in Subject 1 TOC under ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned errata/glossary/regulation/bibliography/schedule appendices removed 2026-12-12 per user instruction). Included in the PDF via `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). **Subjects 2–5 same appendix done 2026-12-13** (imitating commit `a96bda3`): `科目X_附錄_課後練習參考答案.md` for each subject — all 16 chapters' 課後練習 答案與解析 moved from the chapters, which carry pointer notes 「收錄於附錄 A」; 7.4/12.4 複習題強化練習 answers (S2 ch.7/12), 16.3 綜合模擬評量 解析 (S5 ch.16) and all 習題 past-exam answers kept in-chapter. Each TOC lists only 附錄 A (planned mock-exam appendices removed, same as Subject 1); `appendix_glob` added to config.yaml for subjects 2–5
 - README: updated 2026-12-08 to cover all 5 subjects (badge 80/80); committed in `e0f83a97`
 - Book production (`book_project/` Typst pipeline): ✅ **all 5 subjects built**
-  (full rebuild 2026-12-10); print + preview + PDF/X-3 candidate PDFs for all
-  five; preflight reports regenerated (PDF/X-4, ICC, K100, bleed, thickness
-  = PENDING printer confirmation; see `activeContext.md` for known caveats)
+  (full rebuild 2026-12-20); print + preview PDFs + **EPUB 3** for all five;
+  PDF/X-3 candidate generation removed (decision #19); preflight reports
+  regenerated — all 5 subjects 0 text overflows, fonts embedded, CJK TC-only
+  (PDF/X-4, ICC, K100, bleed, thickness = PENDING printer confirmation; see
+  `activeContext.md` for known caveats)
 - Diagrams: all flowcharts converted to ```mermaid (56 chapter files),
   rendered to PNG via mermaid-cli with incremental caching
 
@@ -126,20 +129,21 @@
 ## Book Production (`book_project/` — Typst A5 saddle-stitch pipeline)
 
 > Covers all 5 subjects. Page counts per the reports regenerated in the
-> 2026-12-10 full rebuild after the 習題 layout redesign (decision #18;
-> Typst 0.15.1, Python 3.12.3); on-disk PDFs match the reports. Page counts
-> dropped 4–8 pp/subject vs. the pre-redesign build (boxed 習題 cards +
-> removed session headings reflow compactly). Reports are gitignored
-> regenerable artifacts, not versioned files.
+> 2026-12-20 full rebuild (typography-spec alignment + EPUB 3 pipeline,
+> decisions #19–21; Typst 0.15.1, Python 3.12.3); on-disk PDFs/EPUBs match
+> the reports. Page counts grew vs. the 2026-12-10 build (348/356/352/388/384)
+> because 10 more past-exam sets (950 vs. 450 questions), 附錄 A for all 5
+> subjects, and the larger spec-aligned type sizes all landed. Reports are
+> gitignored regenerable artifacts, not versioned files.
 
 | Item | Subject 1 | Subject 2 | Subject 3 | Subject 4 | Subject 5 |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Pipeline scripts, templates, config | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Markdown → Typst conversion (16 chapters) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Mermaid diagrams rendered (PNG cache) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `book_print.pdf` (A5 + 3 mm bleed) | ✅ 348 pp | ✅ 356 pp | ✅ 352 pp | ✅ 388 pp | ✅ 384 pp |
-| `book_preview.pdf` (A5, bookmarks) | ✅ 347 pp | ✅ 355 pp | ✅ 352 pp | ✅ 387 pp | ✅ 384 pp |
-| PDF/X-3 candidate | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `book_print.pdf` (A5 + 3 mm bleed) | ✅ 500 pp | ✅ 528 pp | ✅ 456 pp | ✅ 484 pp | ✅ 484 pp |
+| `book_preview.pdf` (A5, bookmarks) | ✅ 499 pp | ✅ 525 pp | ✅ 454 pp | ✅ 484 pp | ✅ 483 pp |
+| `book.epub` (EPUB 3 reflowable) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Content audit (16/16 chapters, 0 errors) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Layout audit + preflight reports | ✅ | ✅ | ✅ | ✅ | ✅ |
 | PDF/X-4, ICC, K100, bleed, thickness | ⏳ printer confirmation | ⏳ printer confirmation | ⏳ printer confirmation | ⏳ printer confirmation | ⏳ printer confirmation |
@@ -155,17 +159,16 @@
 4. [x] Expand repository to 5 subjects (junior + intermediate) — committed in
    `3c0b5aa`; README + memory bank resynced 2026-12-08, committed in
    `e0f83a97`
-5. [x] Add past-exam question banks (習題) — 6 sets / 300 questions embedded
-   in 62 chapters, committed `f97e663c`…`7be12815` (decision #15); layout
-   redesigned 2026-12-10 (decision #18)
-6. [x] Standardize diagrams on Mermaid — all flowcharts rewritten (commit
-   `ba1fc64d`) + rendering integrated (`render_mermaid.py`, commit
-   `41256b27`, decision #14)
+5. [x] Add past-exam question banks (習題) — **19 sets / 950 questions** embedded
+   in 73 chapters (decision #15); layout redesigned 2026-12-10 (decision #18);
+   all 19 sets complete per the RESUME.md tracker
+6. [x] Standardize diagrams on Mermaid — all flowcharts rewritten + rendering
+   integrated (`render_mermaid.py`, decision #14); the interim ```flow
+   mechanism was removed from `md2typst.py`
 7. [x] Re-verify the print pipeline under the current environment (Typst
    0.15.1, Python 3.12.3) — full 5-subject rebuild + revalidation done
    2026-12-10; print-PDF drift resolved (decision #16)
-8. [ ] Push the unpushed commits (`e0f83a97`, `ba1fc64d`, `41256b27`) and the
-   upcoming 習題-redesign commit to origin/main
+8. [ ] Push the unpushed commit (`eebed01`) to origin/main
 9. [ ] Convert the last legacy ```flow block (Subject 2 ch.3) to ```mermaid;
    optionally prune unused flow defs in `styles.typ`
 10. [ ] Refresh `book_project/README.md` (5-subject scope, current task
@@ -185,7 +188,12 @@
     TOC's ## 附錄 now lists only 附錄 A — the previously planned mock-exam /
     cross-reference appendices were removed from the TOCs (same treatment as
     Subject 1); `appendix_glob` added to config.yaml for subjects 2–5
-14. [ ] (Optional) Rewrite 習題 解講/補充知識點 to full high-school-graduate
+14. [x] Typography-spec alignment + EPUB 3 pipeline — done 2026-12-19/20
+    (decisions #19–21): PDF/X-3 candidate generation removed; fonts/sizes
+    aligned to the Chinese technical-book spec; new `build_epub.py` +
+    `epub.css` produce valid EPUB 3 for all 5 subjects; full 5-subject PDF +
+    EPUB rebuild 2026-12-20 (0 overflows, all fonts embedded, CJK TC-only)
+15. [ ] (Optional) Rewrite 習題 解講/補充知識點 to full high-school-graduate
     level — the 2026-12-10 pass updated section intros/framing only; the
     existing explanatory text was kept
 

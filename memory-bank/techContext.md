@@ -7,7 +7,7 @@
 - **Git**: version control; commit messages follow the English imperative
   style (e.g., "Add Typst-based A5 saddle-stitch book publishing pipeline").
 
-## Publishing Pipeline (`book_project/`, commit `9b725bd`; 5 subjects + Mermaid in `41256b27`)
+## Publishing Pipeline (`book_project/`, commit `9b725bd`; 5 subjects + Mermaid; typography-spec alignment + EPUB 3 pipeline in `eebed01`)
 
 Markdown → Typst → A5 saddle-stitch PDFs (print + preview variants from the
 same source), covering **all 5 subjects** (`config.yaml` subject1-5). Stages
@@ -31,14 +31,16 @@ same source), covering **all 5 subjects** (`config.yaml` subject1-5). Stages
 4. `scripts/build.py` — assemble `book_*.typ` from `config.yaml` + converted
    chapters; compile the print and preview variants.
 5. `scripts/make_print_pdf.py` — bleed boxes (MediaBox 154×216 mm / TrimBox
-   148×210 mm), pad blank pages to a multiple of 4, optional PDF/X-3
-   candidate via Ghostscript.
+   148×210 mm), pad blank pages to a multiple of 4.
 6. `scripts/validate.py` — page count/size, boxes, font embedding, overflow;
    writes `print_preflight.md`.
-7. `scripts/render_preview.py` — PDF → PNG visual checks + thumbnail grid.
+7. `scripts/build_epub.py` — EPUB 3 reflowable per subject (Pandoc via
+   pypandoc_binary; SVG flowcharts + epub.css; see EPUB pipeline note below).
+8. `scripts/render_preview.py` — PDF → PNG visual checks + thumbnail grid.
 
-- **Engine**: Typst 0.15.1 — full pipeline re-verified 2026-12-10 (all 5
-  subjects rebuilt + revalidated under this version).
+- **Engine**: Typst 0.15.1 — full pipeline re-verified 2026-12-20 (all 5
+  subjects rebuilt + revalidated under this version; 0 text overflows, fonts
+  embedded, CJK TC-only).
 - **Mermaid toolchain**: `book_project/tools/mermaid/` — npm package with
   `@mermaid-js/mermaid-cli` ^12.2.0 (versioned: `package.json`,
   `package-lock.json`, `mermaid-config.json` [Noto Sans CJK TC font],
@@ -55,12 +57,30 @@ same source), covering **all 5 subjects** (`config.yaml` subject1-5). Stages
   `#F4F6F8` background, decision #18). It still carries unused
   `flow-node`/`flow-edge`/`flow-arrow` defs from the retired ```flow mechanism.
 - **Python deps** (`.venv`, pinned in `requirements.txt`): PyYAML 6.0.4,
-  pikepdf 10.18.4, PyMuPDF 2.2, Pillow 13.0.0.
+  pikepdf 10.18.4, PyMuPDF 2.2, Pillow 13.0.0, pypandoc_binary 1.17 (bundles
+  Pandoc 3.9 binary for the EPUB pipeline; no root needed).
 - **System tools** (not pip-installable): typst CLI, poppler-utils
-  (`pdffonts`, `pdftoppm`), qpdf 12.4.2, Ghostscript 10.08 (optional,
-  PDF/X-3 candidate), Node.js + npm (Mermaid rendering).
-- **Fonts** (resolved via fontconfig): Noto Serif CJK TC, Noto Sans CJK TC,
-  Noto Sans Mono CJK TC, Noto Sans.
+  (`pdffonts`, `pdftoppm`), qpdf 12.4.2, Node.js + npm (Mermaid rendering).
+- **Fonts** (resolved via fontconfig; OFL 1.1, see `book_project/FONTS.md`):
+  body/headings/tables **Noto Sans CJK TC** (2.004), code **JetBrainsMono NF**
+  (JetBrains Mono 2.304 + Nerd Fonts 3.5.1) with **Noto Sans Mono CJK TC**
+  fallback, quote boxes **Noto Serif CJK TC** (2.003). Font stacks + sizes are
+  in `config.yaml` (`fonts` / `font_sizes`), aligned to the typography spec
+  (chapter title 24pt, h2 13pt, page number 8pt, code block 8.5pt / inline 9pt,
+  title page 28pt).
+- **EPUB pipeline** (`scripts/build_epub.py`): aggregates chapter Markdown →
+  Pandoc (via `pypandoc_binary`, Pandoc 3.9, no root needed) → EPUB 3
+  reflowable (`subjects/<id>/output/book.epub`). Preprocesses ```mermaid →
+  embedded **SVG** (vector, `render_mermaid.py --svg`) and `:::exam <seq>
+  [<source>]` → Pandoc **fenced div** `::: {.exam-box}` (bold number +
+  question + small-gray source span, each option its own paragraph — matches
+  the PDF `#exam-question()` card; a raw HTML div would skip inner-Markdown
+  parsing); embeds `templates/epub.css` (Noto Sans TC body, JetBrains Mono
+  code with horizontal scroll, Noto Serif TC quotes, mobile-readable tables,
+  `.exam-box`/`.exam-src` card styles). Passes `--resource-path=<assets>` so
+  Pandoc resolves the SVGs, and `--metadata=title/author/lang` so the OPF
+  carries `dc:title`/`dc:creator` (Alen Chen)/`dc:language` (zh-Hant) for
+  reader title/author display (decision #21).
 - **One-click builds**: `.vscode/tasks.json` (gitignored) — all tasks operate
   on all 5 subjects: clean / analyze / render (Mermaid) / build / print /
   validate / preview / 完整建置 (full sequence); per-subject builds remain
@@ -72,7 +92,7 @@ same source), covering **all 5 subjects** (`config.yaml` subject1-5). Stages
 
 ## Development Environment
 
-- OS: Linux (working directory `/home/alenchen/project/iPAS-AI-EntryClass`).
+- OS: Linux (working directory `/mnt/sdcard/IPAS_AI`).
 - Python: 3.12.3, project-local `.venv` (PyYAML, pikepdf, PyMuPDF, Pillow);
   `.venv/` added to `.gitignore` in `e0f83a97`.
 - Node.js: v22.22.0, npm 10.9.4 (for the Mermaid toolchain); mmdc installed.
@@ -88,7 +108,7 @@ same source), covering **all 5 subjects** (`config.yaml` subject1-5). Stages
 ## Caveats
 
 - The print pipeline depends on system tools (typst CLI, poppler-utils,
-  Ghostscript, Node.js/npm for Mermaid) that are not pip-installable; verify
+  Node.js/npm for Mermaid) that are not pip-installable; verify
   they exist before a fresh-clone rebuild. After cloning, run
   `cd book_project/tools/mermaid && npm install` (downloads mermaid-cli +
   Chromium) or `build.py` will abort at the Mermaid render stage.

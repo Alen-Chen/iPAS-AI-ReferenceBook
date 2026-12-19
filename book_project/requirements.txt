@@ -1,11 +1,11 @@
-# book_project — PDF 出版建置管線 Python 依賴
+# book_project — PDF／EPUB 出版建置管線 Python 依賴
 # 安裝：python3 -m pip install -r requirements.txt
 # 版本為本專案實際驗證通過之版本（Python 3.14 環境）。
 # 系統級工具（非 pip 套件，見 README.md「依賴與安裝」）：
-#   typst CLI（編譯）、poppler-utils（pdffonts／pdftoppm）、
-#   Ghostscript（PDF/X-3 候選檔，選用）。
+#   typst CLI（編譯）、poppler-utils（pdffonts／pdftoppm）。
 
 pyyaml==6.0.4    # config.yaml 解析（analyze.py / build.py）
 pikepdf==10.18.4 # 印前頁面框（MediaBox/TrimBox/BleedBox）、補空白頁（make_print_pdf.py / validate.py）
 pymupdf==2.2     # 印前驗證（文字溢出、書籤）、縮圖渲染（validate.py / render_preview.py）
 pillow==13.0.0   # 縮圖網格合成（render_preview.py --grid）
+pypandoc_binary==1.17  # 內含 Pandoc 3.9 二進位（EPUB 3 轉換，build_epub.py；免 root 安裝）

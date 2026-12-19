@@ -47,17 +47,20 @@ Intermediate level (3 subjects, 48 chapters, added 2026-12-08 in `3c0b5aa`):
 
 All five subjects' chapters are typeset into A5 saddle-stitch reference books
 via the `book_project/` Typst pipeline (commit `9b725bd`; extended to all 5
-subjects + Mermaid diagram rendering in `41256b27`): Subject 1《人工智慧基礎
-概論：從原理到企業應用》, Subject 2《生成式 AI 應用與規劃》, Subject 3
-《人工智慧技術應用規劃》, Subject 4《大數據處理分析與應用》, Subject 5
-《機器學習技術與應用》. Each book ships a print PDF (A5 + 3 mm bleed, page
-count a multiple of 4, fonts embedded) and a reading preview PDF, produced
-from the same Typst source. Flowcharts are authored as ```mermaid blocks and
-pre-rendered to PNG via mermaid-cli. The full 5-subject rebuild +
-revalidation was completed 2026-12-10 (print 352/364/360/396/392 pp; preview
-351/361/359/393/389 pp). PDF/X-4, ICC profile, and CMYK finalization await
-printer confirmation (see `book_project/subjects/*/reports/print_preflight.md`;
-reports are regenerable, gitignored artifacts).
+subjects + Mermaid diagram rendering; typography aligned to the Chinese
+technical-book spec and an EPUB 3 pipeline added in `eebed01`): Subject 1
+《人工智慧基礎概論：從原理到企業應用》, Subject 2《生成式 AI 應用與規劃》,
+Subject 3《人工智慧技術應用規劃》, Subject 4《大數據處理分析與應用》,
+Subject 5《機器學習技術與應用》. Each book ships a print PDF (A5 + 3 mm bleed,
+page count a multiple of 4, fonts embedded), a reading preview PDF, and a
+reflowable EPUB 3, produced from the same Markdown source. Flowcharts are
+authored as ```mermaid blocks and pre-rendered to PNG via mermaid-cli. The
+full 5-subject PDF + EPUB rebuild was completed 2026-12-20 (print
+500/528/456/484/484 pp; preview 499/525/454/484/483 pp; all 5 subjects 0 text
+overflows, fonts embedded, CJK TC-only). PDF/X-4, ICC profile, and CMYK
+finalization await printer confirmation (see
+`book_project/subjects/*/reports/print_preflight.md`; reports are regenerable,
+gitignored artifacts).
 
 ## Source Material Priority
 
@@ -101,16 +104,16 @@ The former MIT dual-licensing for code (`LICENSE-CODE`) was dropped on
 ## Repository Layout
 
 ```
-iPAS-AI-EntryClass/
-├── 科目一_人工智慧基礎概論/      # Junior: 16 chapters + course outline + TOC
-├── 科目二_生成式AI應用與規劃/    # Junior: 16 chapters + course outline + TOC
-├── 科目三_人工智慧技術應用規劃/  # Intermediate: 16 chapters + course outline + TOC
-├── 科目四_大數據處理分析與應用/  # Intermediate: 16 chapters + course outline + TOC
-├── 科目五_機器學習技術與應用/    # Intermediate: 16 chapters + course outline + TOC
+IPAS_AI/
+├── 科目一_人工智慧基礎概論/      # Junior: 16 chapters + course outline + TOC + 附錄 A
+├── 科目二_生成式AI應用與規劃/    # Junior: 16 chapters + course outline + TOC + 附錄 A
+├── 科目三_人工智慧技術應用規劃/  # Intermediate: 16 chapters + course outline + TOC + 附錄 A
+├── 科目四_大數據處理分析與應用/  # Intermediate: 16 chapters + course outline + TOC + 附錄 A
+├── 科目五_機器學習技術與應用/    # Intermediate: 16 chapters + course outline + TOC + 附錄 A
 ├── book_project/                  # Typst A5 saddle-stitch publishing pipeline
 │   ├── config.yaml                # single source of truth (titles, pages, fonts; subject1-5)
-│   ├── scripts/                   # analyze / md2typst / build / render_mermaid / print / validate / render / clean
-│   ├── templates/                 # styles.typ, chapter.typ (hand-written sources)
+│   ├── scripts/                   # analyze / md2typst / build / build_epub / render_mermaid / print / validate / render / clean
+│   ├── templates/                 # styles.typ, chapter.typ, epub.css (hand-written sources)
 │   ├── tools/mermaid/             # mermaid-cli npm toolchain (configs versioned; node_modules gitignored)
 │   └── subjects/subject{1..5}/    # reports/ + assets/ + chapters/ + output/ (all generated, gitignored)
 ├── official_references/           # Official PDFs (gitignored, private use)

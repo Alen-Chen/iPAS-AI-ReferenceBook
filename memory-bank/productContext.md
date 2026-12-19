@@ -46,7 +46,7 @@ basic statistics and ML algorithms; high-school math level is recommended.
 Course structure: 2 credits per subject, 16 weeks x 2 hours/week, 32 hours
 total per subject.
 
-Past-exam practice: 6 official exam sets (300 questions with answers and
+Past-exam practice: 19 official exam sets (950 questions with answers and
 explanations) are embedded in the relevant chapters as `## 習題`
 sections (2026-12-10; renamed from `## 考古題例題`); see decisions
 #15/#17/#18. The 習題 are laid out as sequentially numbered, source-cited

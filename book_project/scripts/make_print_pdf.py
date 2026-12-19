@@ -3,15 +3,13 @@
 """make_print_pdf.py — 印刷版 PDF 後處理：
 1. 設定 MediaBox / TrimBox / BleedBox（A5 + 出血）。
 2. 末尾補空白頁至頁數為 4 的倍數（騎馬釘）。空白頁無頁眉／頁碼。
-3. （選用）Ghostscript 嘗試 PDF/X-3 候選檔（不宣稱 PDF/X-4）。
 
 用法：
-    python3 make_print_pdf.py --in <pdf> --out <pdf> [--bleed 3] [--multiple 4] [--pdfx]
+    python3 make_print_pdf.py --in <pdf> --out <pdf> [--bleed 3] [--multiple 4]
 """
 from __future__ import annotations
 import argparse
 import os
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -46,21 +44,12 @@ def pad_pages(pdf: pikepdf.Pdf, multiple: int) -> int:
     return need
 
 
-def attempt_pdfx(in_pdf: Path, out_pdf: Path) -> bool:
-    """Ghostscript PDF/X-3 候選檔（僅候選，非最終宣稱）。"""
-    cmd = ["gs", "-q", "-dBATCH", "-dNOPAUSE", "-dPDFX",
-           "-sDEVICE=pdfwrite", f"-sOutputFile={out_pdf}", str(in_pdf)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    return r.returncode == 0 and out_pdf.exists()
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="inp", required=True)
     ap.add_argument("--out", dest="out", required=True)
     ap.add_argument("--bleed", type=float, default=3.0)
     ap.add_argument("--multiple", type=int, default=4)
-    ap.add_argument("--pdfx", action="store_true", help="另產 PDF/X-3 候選檔")
     args = ap.parse_args()
 
     inp, out = Path(args.inp), Path(args.out)
@@ -78,11 +67,6 @@ def main():
 
     print(f"[printpdf] {out.name}: {total} 頁（補空白頁 {padded}），"
           f"MediaBox/TrimBox/BleedBox 已設定（bleed={args.bleed}mm）")
-
-    if args.pdfx:
-        cand = out.with_name(out.stem + "_pdfx3_candidate.pdf")
-        ok = attempt_pdfx(out, cand)
-        print(f"[printpdf] PDF/X-3 候選檔：{'已產出 ' + cand.name if ok else '失敗（略過）'}")
 
 
 if __name__ == "__main__":

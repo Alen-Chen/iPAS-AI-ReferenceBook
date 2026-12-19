@@ -186,7 +186,7 @@ def write_preflight(subject_title: str, out_dir: Path, print_res, preview_res):
     lines.append("")
     lines.append("| 事项 | 状态 | 说明 |")
     lines.append("|---|:---:|---|")
-    lines.append("| PDF/X-4 合规 | PENDING | 未提供印刷厂 ICC Profile 与 PDF/X 版本要求；已另产 PDF/X-3 候选档（book_print_pdfx3_candidate.pdf），但**不宣称**符合 PDF/X-4。最终标准待印刷厂确认。 |")
+    lines.append("| PDF/X-4 合规 | PENDING | 未提供印刷厂 ICC Profile 与 PDF/X 版本要求；最终 PDF/X 标准待印刷厂确认。 |")
     lines.append("| ICC Profile / 色彩管理 | PENDING | 未提供印刷纸张/设备 ICC；保留原始色彩，最终 CMYK 转换待确认。 |")
     lines.append("| 正文 K100 黑 | PENDING | Typst 输出为原生色彩空间；最终 CMYK K100 转换待印刷厂 ICC 确认。 |")
     lines.append("| 出血要求 | PENDING | 已设 3mm 出血（MediaBox 154×216 / TrimBox 148×210）；若印刷厂无需出血可切换。 |")

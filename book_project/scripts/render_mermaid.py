@@ -42,8 +42,13 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
-def render_subject(subject_id: str, book_cfg: dict, force: bool = False) -> bool:
-    """渲染單一科目所有章節的 mermaid 塊；回傳是否成功。"""
+def render_subject(subject_id: str, book_cfg: dict, force: bool = False,
+                   svg: bool = False) -> bool:
+    """渲染單一科目所有章節的 mermaid 塊；回傳是否成功。
+
+    svg=False：輸出 PNG（PDF 用，高解析）；svg=True：輸出 SVG（EPUB 用，向量）。
+    兩者是不同檔案（<hash>.png / <hash>.svg），各自增量快取。
+    """
     if not MMDC.exists():
         print(f"[render_mermaid] 找不到 mmdc：{MMDC}\n"
               f"  請先執行：cd book_project/tools/mermaid && npm install", file=sys.stderr)
@@ -53,12 +58,13 @@ def render_subject(subject_id: str, book_cfg: dict, force: bool = False) -> bool
     assets_dir = PROJECT_DIR / "subjects" / subject_id / "assets" / "mermaid"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
+    ext = "svg" if svg else "png"
     rendered = skipped = 0
     for m in metas:
         md = m.source_path.read_text(encoding="utf-8")
         for block in extract_mermaid_blocks(md):
             h = mermaid_hash(block)
-            out = assets_dir / f"{h}.png"
+            out = assets_dir / f"{h}.{ext}"
             if out.exists() and not force:
                 skipped += 1
                 continue
@@ -66,9 +72,12 @@ def render_subject(subject_id: str, book_cfg: dict, force: bool = False) -> bool
                                              encoding="utf-8") as tf:
                 tf.write(block)
                 tmp = tf.name
+            # SVG 輸出為向量（EPUB 用）；PNG 輸出為高解析點陣（PDF 用）。
             cmd = [str(MMDC), "-i", tmp, "-o", str(out),
-                   "-s", SCALE, "-b", "white", "-C", str(MMDC_CONFIG),
+                   "-b", "white", "-C", str(MMDC_CONFIG),
                    "-p", str(PUPPETEER_CONFIG)]
+            if not svg:
+                cmd += ["-s", SCALE]
             # Chromium 連接偶發中斷（ConnectionClosedError）：重試 + 間隔，避免連續啟動 contention
             r = None
             for attempt in range(4):
@@ -85,7 +94,8 @@ def render_subject(subject_id: str, book_cfg: dict, force: bool = False) -> bool
                 return False
             rendered += 1
             time.sleep(0.4)  # 塊間间隔，讓 Chromium 完全結束再啟動下一塊
-    print(f"[render_mermaid] {subject_id}：渲染 {rendered} 塊、快取跳過 {skipped} 塊")
+    kind = "SVG" if svg else "PNG"
+    print(f"[render_mermaid] {subject_id}：渲染 {rendered} 塊{kind}、快取跳過 {skipped} 塊")
     return True
 
 
@@ -93,6 +103,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--subject", help="僅渲染指定科目；未指定則全部")
     ap.add_argument("--force", action="store_true", help="忽略快取，全部重渲染")
+    ap.add_argument("--svg", action="store_true", help="輸出 SVG（EPUB 用）；預設輸出 PNG（PDF 用）")
     args = ap.parse_args()
 
     config = load_config()
@@ -107,7 +118,7 @@ def main():
 
     ok = True
     for sid in subjects:
-        if not render_subject(sid, books[sid], force=args.force):
+        if not render_subject(sid, books[sid], force=args.force, svg=args.svg):
             ok = False
     if not ok:
         sys.exit(1)

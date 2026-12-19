@@ -61,11 +61,11 @@
   document-relative path (`../assets/mermaid/<hash>.png`).
 - The Mermaid font is Noto Sans CJK TC (`tools/mermaid/mermaid-config.json`).
 - History: ```text ASCII art → ```flow fences (commit `db243a92`, interim
-  native-Typst shapes) → ```mermaid (commits `ba1fc64d`, `41256b27`;
-  decision #14). The ```flow converter was removed from `md2typst.py`; one
-  legacy ```flow block remains (Subject 2 ch.3) and currently degrades to a
-  plain code block — convert it on sight. Unused `flow-node`/`flow-edge`/
-  `flow-arrow` definitions still sit in `templates/styles.typ`.
+  native-Typst shapes) → ```mermaid (decision #14). The ```flow converter was
+  removed from `md2typst.py`; one legacy ```flow block remains (Subject 2
+  ch.3) and currently degrades to a plain code block — convert it on sight.
+  Unused `flow-node`/`flow-edge`/`flow-arrow` definitions still sit in
+  `templates/styles.typ`.
 
 ## Past-Exam Question Sections (習題, layout redesigned 2026-12-10, decision #18)
 

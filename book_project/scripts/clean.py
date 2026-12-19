@@ -7,7 +7,7 @@
     subjects/<id>/chapters/         Markdown→Typst 章節檔
     subjects/<id>/book_print.typ    組裝檔（印刷版）
     subjects/<id>/book_preview.typ  組裝檔（預覽版）
-    subjects/<id>/output/           book_print.pdf／book_preview.pdf／PDF-X3 候選
+    subjects/<id>/output/           book_print.pdf／book_preview.pdf／book.epub
     subjects/<id>/reports/          analyze.py／validate.py 報告（可重產）
     preview_renders/                視覺檢查 PNG（僅「全部」模式清除）
 

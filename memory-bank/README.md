@@ -35,5 +35,6 @@ changes.
 > bank is written in English for tooling and collaborator convenience; Chinese
 > filenames and titles are kept verbatim where they are identifiers.
 
-> Last updated: 2026-12-10 (synced after Mermaid integration `41256b27`, the
-> 考古題例題 past-exam question banks, and the full 5-subject rebuild)
+> Last updated: 2026-12-20 (synced after all 19 past-exam sets landed,
+> 附錄 A for all 5 subjects, typography-spec alignment + EPUB 3 pipeline,
+> and the full 5-subject PDF + EPUB rebuild; decisions #19–21)
