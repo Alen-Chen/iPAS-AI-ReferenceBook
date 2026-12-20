@@ -1,6 +1,8 @@
 # iPAS AI 應用規劃師參考書 — 出版建置設定
 # 本檔案為 build.py / analyze.py 的唯一設定來源。
 
+version: "1.0.0"   # 版本號（顯示於 PDF/EPUB 版權頁）
+
 books:
   subject1:
     subject_id: subject1

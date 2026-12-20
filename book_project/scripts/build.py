@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from md2typst import convert_chapter_file, MarkdownToTypst
+from version_info import get_version_info
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -80,6 +81,7 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list,
     colors = config["colors"]
     para = config["paragraph"]
     toc = config["toc"]
+    version_line = get_version_info(config)["version_line"]
 
     if bleed:
         pw, ph, add = page["trim_width_mm"] + 2 * page["bleed_mm"], page["trim_height_mm"] + 2 * page["bleed_mm"], page["bleed_mm"]
@@ -185,6 +187,8 @@ def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list,
 
 #align(center + horizon)[
   #text(size: 10.5pt)[Copyright © 2026 {author}]
+  #v(8pt)
+  #text(size: 9pt, fill: secondary-color)[{version_line}]
   #v(8pt)
   #text(size: 10pt)[本著作採創用 CC 姓名標示－非商業性－相同方式分享 4.0 授權釋出（CC BY-NC-SA 4.0）。]
   #v(20pt)

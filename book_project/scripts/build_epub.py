@@ -28,6 +28,7 @@ import yaml
 from analyze import scan_chapters
 from md2typst import mermaid_hash
 from render_mermaid import render_subject
+from version_info import get_version_info
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -62,6 +63,18 @@ def _preprocess(md: str, assets_dir: Path) -> str:
     n = len(lines)
     while i < n:
         line = lines[i]
+        # 章節前置引用塊：Pandoc 會把連續的 > 行合併成一段；
+        # 在各行之間加入空的引用行，使每項資訊成為獨立段落。
+        if re.match(r"^\s*>\s*對應課程：", line):
+            qlines = []
+            while i < n and lines[i].strip().startswith(">"):
+                qlines.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            for index, qline in enumerate(qlines):
+                if index:
+                    out.append(">")
+                out.append("> " + qline)
+            continue
         # ── mermaid 塊 → SVG 圖（向量）──
         if line.strip().startswith("```mermaid"):
             buf = []
@@ -121,7 +134,7 @@ def _preprocess(md: str, assets_dir: Path) -> str:
     return "\n".join(out)
 
 
-def _front_matter(book_cfg: dict) -> str:
+def _front_matter(book_cfg: dict, version_line: str) -> str:
     """前置頁：書名頁＋版權聲明（Markdown，供 Pandoc 轉 EPUB 中繼資料與內容）。"""
     title = book_cfg["title"]
     subtitle = book_cfg["subtitle"]
@@ -131,6 +144,7 @@ def _front_matter(book_cfg: dict) -> str:
         f"Alen Chen 編撰\n\n"
         f"---\n\n"
         f"Copyright © 2026 Alen Chen\n\n"
+        f"{version_line}\n\n"
         f"本著作採創用 CC 姓名標示－非商業性－相同方式分享 4.0 授權釋出（CC BY-NC-SA 4.0）。\n\n"
         f"{_DISCLAIMER}\n"
     )
@@ -141,6 +155,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
     out_dir = subject_dir / "output"
     out_dir.mkdir(parents=True, exist_ok=True)
     assets_dir = subject_dir / "assets" / "mermaid"
+    version_info = get_version_info(config)
 
     print(f"[build_epub] === {book_cfg['title']} ===")
 
@@ -157,7 +172,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
         return False
 
     # 3. 串接前置頁＋章節＋附錄
-    parts = [_front_matter(book_cfg)]
+    parts = [_front_matter(book_cfg, version_info["version_line"])]
     for m in metas:
         md = m.source_path.read_text(encoding="utf-8")
         parts.append(_preprocess(md, assets_dir))
@@ -185,10 +200,11 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
     extra_args = [
         f"--css={CSS_PATH}",
         f"--resource-path={assets_dir}",  # Pandoc 以此路徑解析圖片資源（SVG）
-        # EPUB 中繼資料（OPF dc:title／dc:creator／dc:language）— reader 書名與作者顯示
+        # EPUB 中繼資料（OPF dc:title／dc:creator／dc:language／dc:date）— reader 書名與作者顯示
         f"--metadata=title={book_cfg['title']}",
         "--metadata=author=Alen Chen",
         "--metadata=lang=zh-Hant",
+        f"--metadata=date={version_info['build_date']}",
     ]
     try:
         pypandoc.convert_file(

@@ -191,8 +191,17 @@ class MarkdownToTypst:
             for k in range(len(qlines))
         )
         if not has_table:
-            content = "\n".join(qlines)
-            return "#quote-box[" + self._convert_inline(content) + "]"
+            # 章節前置的「對應課程／官方指引／版本說明」是連續的三行引用，
+            # 若直接以 \n 連接，Typst 會把它們視為同一段落。將每行獨立成段落，
+            # 才能在同一 quote-box 中正確換行；其他引用塊維持原有行為。
+            if qlines and qlines[0].lstrip().startswith("對應課程："):
+                content = "\n\n".join(
+                    self._convert_inline(line) for line in qlines if line.strip()
+                )
+            else:
+                content = "\n".join(qlines)
+                content = self._convert_inline(content)
+            return "#quote-box[" + content + "]"
         blocks = []
         current = []
         for line in qlines:
