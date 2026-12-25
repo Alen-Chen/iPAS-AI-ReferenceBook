@@ -6,7 +6,7 @@
   1. 以 analyze.scan_chapters 取得章節順序（與 build.py 一致）。
   2. 每章 Markdown 前處理：
      - ```mermaid 塊 → 渲染之 SVG 圖（向量，§6／§9）。
-     - :::exam 題目卡 → 樣式 div.exam-box。
+     - :::exam／標準 Markdown 習題引用區塊 → 樣式 div.exam-box。
   3. 前置頁（書名頁＋版權聲明）＋ 章節 ＋ 附錄 串接為單一 Markdown。
   4. 以 pypandoc（Pandoc 3.x）轉為 EPUB 3，嵌入 templates/epub.css。
 
@@ -26,7 +26,7 @@ from pathlib import Path
 import yaml
 
 from analyze import scan_chapters
-from md2typst import mermaid_hash
+from md2typst import mermaid_hash, parse_exam_blockquote
 from render_mermaid import render_subject
 from version_info import get_version_info
 
@@ -56,13 +56,35 @@ def load_config() -> dict:
 
 
 def _preprocess(md: str, assets_dir: Path) -> str:
-    """章節 Markdown 前處理：mermaid → SVG 圖、:::exam → 樣式 div。"""
+    """章節 Markdown 前處理：mermaid → SVG 圖、習題卡 → 樣式 div。"""
     lines = md.splitlines()
     out: list[str] = []
     i = 0
     n = len(lines)
     while i < n:
         line = lines[i]
+        # 標準 Markdown 習題引用區塊 → 樣式 div.exam-box。
+        # 原稿只使用 GitHub 支援的 >、粗體、斜體與硬換行，不依賴自訂容器。
+        if re.match(r"^\s*>\s*\*\*\d+\.\*\*\s+", line):
+            start = i
+            qlines = []
+            while i < n and lines[i].strip().startswith(">"):
+                qlines.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            exam = parse_exam_blockquote(qlines)
+            if exam is None:
+                out.extend(lines[start:i])
+                continue
+            seq, source, question, options = exam
+            src_html = f' <span class="exam-src">{source}</span>' if source else ""
+            out.append("::: {.exam-box}")
+            out.append(f"**{seq}.** {question}{src_html}")
+            out.append("")
+            for option in options:
+                out.append(option)
+                out.append("")
+            out.append(":::")
+            continue
         # 章節前置引用塊：Pandoc 會把連續的 > 行合併成一段；
         # 在各行之間加入空的引用行，使每項資訊成為獨立段落。
         if re.match(r"^\s*>\s*對應課程：", line):
@@ -198,6 +220,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
     md_file.write_text(combined, encoding="utf-8")
 
     extra_args = [
+        "--mathml",
         f"--css={CSS_PATH}",
         f"--resource-path={assets_dir}",  # Pandoc 以此路徑解析圖片資源（SVG）
         # EPUB 中繼資料（OPF dc:title／dc:creator／dc:language／dc:date）— reader 書名與作者顯示
@@ -212,7 +235,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
             "epub3",
             outputfile=str(epub_path),
             extra_args=extra_args,
-            format="markdown+pipe_tables+raw_html",
+            format="markdown+pipe_tables+raw_html+tex_math_dollars",
         )
     except Exception as e:  # noqa: BLE001
         print(f"[build_epub] Pandoc 轉換失敗：{e}", file=sys.stderr)

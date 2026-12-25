@@ -4,7 +4,9 @@
 
 將章節 Markdown 轉為 Typst markup（純內文，不含章標題；章標題由 book.typ
 的 chapter() 以真標題渲染，以進入目錄）。處理：標題、粗體／斜體、行內程式碼、
-表格、程式碼區塊、引用、清單、核取方塊、水平線。純文字中的 Typst 特殊字元
+表格、程式碼區塊、引用、清單、核取方塊、水平線。習題可使用 GitHub 原生支援的
+標準 Markdown 引用區塊（`> **1.** 題幹`＋斜體出處＋四個選項），轉換時保留題目卡樣式。
+純文字中的 Typst 特殊字元
 （# $ @ * _ `）會跳脫。原始 Markdown 為唯讀。
 """
 from __future__ import annotations
@@ -13,10 +15,12 @@ import hashlib
 import re
 import struct
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 _INLINE_RE = re.compile(
-    r"(?P<code>`[^`]+`)"
+    r"(?P<math_inline>(?<!\$)\$[^$\n]+\$(?!\$))"
+    r"|(?P<code>`[^`]+`)"
     r"|(?P<bold>\*\*.+?\*\*)"
     r"|(?P<bold2>__.+?__)"
     # 斜體：星號不得緊鄰拉丁／數字（否則為乘法 * 而非斜體標記，如 4*num_epochs；
@@ -36,6 +40,29 @@ _CN_NUM = {
     "十五": 15, "十六": 16,
 }
 _CHNum_RE = re.compile(r"第([一二三四五六七八九十]+)章")
+
+
+@lru_cache(maxsize=None)
+def _math_to_typst(latex: str, inline: bool = False) -> str:
+    """Convert GitHub/LaTeX math to Typst; compact inline delimiters."""
+    import pypandoc
+
+    converted = pypandoc.convert_text(
+        f"$${latex}$$", "typst", format="markdown+tex_math_dollars"
+    ).strip()
+    if inline and converted.startswith("$") and converted.endswith("$"):
+        # Typst 將 `$ ... $` 與 `$...$` 視為不同排版；行內公式須壓縮。
+        converted = "$" + converted[1:-1].strip() + "$"
+    return converted
+
+
+def _is_inline_math(text: str) -> bool:
+    """Avoid treating currency pairs such as `$5 ... $15` as math."""
+    if re.fullmatch(r"[A-Za-z]+(?:_[A-Za-z0-9]+)?", text):
+        return True
+    if re.search(r"[\u4e00-\u9fff]", text) and "\\" not in text:
+        return False
+    return bool(re.search(r"[\\_^=()+\-*/<>(),\[\]]", text))
 # 橫排鏈分隔符：──▶／──→／────▶，可帶箭頭標籤（如 ────抽樣────▶、──No Code──→）
 _HSEP_RE = re.compile(r"\s*──+\s*(?:([^─\n▶→]+?)\s*──+\s*)?(?:▶|→)\s*")
 
@@ -48,6 +75,49 @@ _MERMAID_MAX_H_CM = 15.0
 def mermaid_hash(content: str) -> str:
     """Mermaid 塊內容哈希（渲染腳本與 md2typst 共用；內容相同→引用路徑相同）。"""
     return hashlib.sha256(content.strip().encode("utf-8")).hexdigest()[:16]
+
+
+_EXAM_BLOCKQUOTE_QUESTION = re.compile(r"^\*\*(\d+)\.\*\*\s+(.+?)\s*$")
+_EXAM_BLOCKQUOTE_SOURCE = re.compile(r"^\*(.+?)\*$")
+_EXAM_BLOCKQUOTE_OPTION = re.compile(r"^（([A-D])）")
+
+
+def parse_exam_blockquote(lines: list[str]) -> tuple[str, str, str, list[str]] | None:
+    r"""解析標準 Markdown 習題引用區塊。
+
+    可辨識的格式（行尾的反斜線是 Markdown 硬換行）：
+        > **1.** 題幹\
+        > *考試出處*
+        >
+        > （A）選項一\
+        > （B）選項二\
+        > （C）選項三\
+        > （D）選項四
+
+    原題選項見附圖時，可省略四個文字選項，只保留題幹、出處與空的 `>`。
+    回傳 `(題號, 出處, 題幹, 選項)`；不是習題引用區塊時回傳 `None`。
+    """
+    cleaned = [line.strip() for line in lines]
+    cleaned = [line[:-1] if line.endswith("\\") else line for line in cleaned]
+    if len(cleaned) < 3 or cleaned[2] != "":
+        return None
+    question_match = _EXAM_BLOCKQUOTE_QUESTION.fullmatch(cleaned[0])
+    source_match = _EXAM_BLOCKQUOTE_SOURCE.fullmatch(cleaned[1])
+    if not question_match or not source_match:
+        return None
+    options = [line for line in cleaned[3:] if line]
+    if options:
+        if len(options) != 4:
+            return None
+        letters = []
+        for option in options:
+            match = _EXAM_BLOCKQUOTE_OPTION.match(option)
+            if not match:
+                return None
+            letters.append(match.group(1))
+        if letters != list("ABCD"):
+            return None
+    return question_match.group(1), source_match.group(1), question_match.group(2), options
 
 
 def extract_mermaid_blocks(md: str) -> list:
@@ -96,19 +166,33 @@ class MarkdownToTypst:
         text = text.replace("//", r"\/\/")
         return text
 
-    def _convert_inline(self, text: str) -> str:
+    def _convert_inline(self, text: str, math_parts: list[str] | None = None) -> str:
         out = []
         pos = 0
         for m in _INLINE_RE.finditer(text):
             out.append(self._escape_plain(text[pos:m.start()]))
             kind = m.lastgroup
             val = m.group()
-            if kind == "code":
+            if kind == "math_inline":
+                latex = val[1:-1]
+                if _is_inline_math(latex):
+                    converted = _math_to_typst(latex, inline=True)
+                    if math_parts is not None:
+                        # 表格細胞會額外跳脫方括號；先用佔位符保護數學，
+                        # 避免把 Pandoc 產生的 \[ ... \] 再跳脫成字面文字。
+                        marker = f"\x00{len(math_parts)}\x00"
+                        math_parts.append(converted)
+                        out.append(marker)
+                    else:
+                        out.append(converted)
+                else:
+                    out.append(self._escape_plain(val))
+            elif kind == "code":
                 out.append(val)
             elif kind in ("bold", "bold2"):
-                out.append("*" + self._convert_inline(val[2:-2]) + "*")
+                out.append("*" + self._convert_inline(val[2:-2], math_parts) + "*")
             elif kind in ("italic", "italic2"):
-                out.append("_" + self._convert_inline(val[1:-1]) + "_")
+                out.append("_" + self._convert_inline(val[1:-1], math_parts) + "_")
             elif kind == "mark":
                 # <mark>延伸</mark>／<mark>補充</mark> → Typst 高亮函式。
                 # 用字串引數（括號）而非內容塊（方括號），避免與 _cell() 的括號跳脫衝突。
@@ -135,9 +219,13 @@ class MarkdownToTypst:
         return re.sub(r"[\s|:-]", "", s) == ""
 
     def _cell(self, text: str) -> str:
-        # 儲存格內容：行內轉換 + 跳脫 [ ]（避免內容塊嵌套／提前閉合）
-        converted = self._convert_inline(text)
+        # 儲存格內容：行內轉換 + 跳脫一般文字的 [ ]。
+        # 數學片段先以佔位符保護，避免重複跳脫其 Typst 括號。
+        math_parts: list[str] = []
+        converted = self._convert_inline(text, math_parts)
         converted = converted.replace("[", r"\[").replace("]", r"\]")
+        for index, part in enumerate(math_parts):
+            converted = converted.replace(f"\x00{index}\x00", part)
         return converted
 
     def _emit_table(self, rows: list) -> str:
@@ -180,6 +268,10 @@ class MarkdownToTypst:
         return f"#align(center)[#image(\"{rel}\", {dim})]"
 
     def _emit_blockquote(self, qlines: list) -> str:
+        # 標準 Markdown 習題引用區塊 → 與舊 :::exam 容器相同的題目卡。
+        exam = parse_exam_blockquote(qlines)
+        if exam is not None:
+            return self._emit_exam_question(*exam)
         # 引用塊內可能含表格（如「延伸」参考块内嵌激活函數表）。原本僅做行內轉換，
         # 表格会以原始 "| … |" 文本留在 quote-box 內，儲存格中的半角 [ ]（如 [0, +∞)）
         # 會破壞 Typst 內容塊解析。偵測到表格時按空行分塊、表格塊改走 _emit_table
@@ -223,7 +315,8 @@ class MarkdownToTypst:
         return "#quote-box[" + "\n\n".join(parts) + "]"
 
     def _emit_exam_question(self, seq, source, question, options):
-        # :::exam 容器 → #exam-question() 題目卡。題目／選項經 _cell（行內轉換＋跳脫 [ ]）；
+        # :::exam 容器或標準 Markdown 引用區塊 → #exam-question() 題目卡。
+        # 題目／選項經 _cell（行內轉換＋跳脫 [ ]）；
         # 出處為 Typst 字串（跳脫反斜線與雙引號）。
         # 無選項題目（選項見附圖者）輸出空陣列 ()；不可留懸空逗號（Typst 語法錯誤）。
         q = self._cell(question)
@@ -274,6 +367,27 @@ class MarkdownToTypst:
             if in_code:
                 code_lines.append(line)
                 i += 1
+                continue
+            if stripped.startswith("$$"):
+                first = stripped[2:]
+                if first.endswith("$$"):
+                    latex = first[:-2].strip()
+                    i += 1
+                else:
+                    math_lines = [first] if first else []
+                    i += 1
+                    while i < n:
+                        math_line = lines[i].strip()
+                        if math_line.endswith("$$"):
+                            math_lines.append(math_line[:-2])
+                            i += 1
+                            break
+                        math_lines.append(lines[i])
+                        i += 1
+                    else:
+                        raise ValueError("Unclosed GitHub math block")
+                    latex = "\n".join(math_lines).strip()
+                out.append(_math_to_typst(latex))
                 continue
             if stripped.startswith("|") and i + 1 < n and self._is_table_sep(lines[i + 1]):
                 rows = [line, lines[i + 1]]

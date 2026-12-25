@@ -46,12 +46,15 @@ basic statistics and ML algorithms; high-school math level is recommended.
 Course structure: 2 credits per subject, 16 weeks x 2 hours/week, 32 hours
 total per subject.
 
-Past-exam practice: 19 official exam sets (950 questions with answers and
-explanations) are embedded in the relevant chapters as `## 習題`
-sections (2026-12-10; renamed from `## 考古題例題`); see decisions
-#15/#17/#18. The 習題 are laid out as sequentially numbered, source-cited
-question cards (`[114年第四次, 第N題]`), and their 解講/補充知識點 are
-positioned for readers at **普通高中畢業程度** (high-school-graduate level).
+Past-exam practice: the external tracker records 19 official exam sets (950
+questions with answers and explanations), inserted into relevant chapters as
+`## 習題` sections (2026-12-10; renamed from `## 考古題例題`); see decisions
+#15/#17/#18. The current Markdown audit finds **949 `:::exam` cards in 73
+chapters** (Subject 1: 249), because `115年第一次, 第17題` is absent from
+Subject 1 ch.6; see `activeContext.md` for the reconciliation issue. The 習題
+are laid out as sequentially numbered, source-cited question cards
+(`[114年第四次, 第N題]`), and their 解講/補充知識點 are positioned for readers at
+**普通高中畢業程度** (high-school-graduate level).
 
 ## Commercial Licensing
 

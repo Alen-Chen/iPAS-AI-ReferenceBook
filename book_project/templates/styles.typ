@@ -47,7 +47,8 @@
 #let mark-supplement(text) = box(fill: mark-supplement-bg, inset: (x: 1.5pt, y: 0.5pt), radius: 2pt)[#text]
 
 // ── 習題題目卡（習題區：題目＋選項淺色網底、題號＋出處、選項無符號）──
-// 由 md2typst.py 的 :::exam 容器呼叫：exam-question(題號, 出處, 題目, 選項陣列)。
+// 由 md2typst.py 的 :::exam 容器或標準 Markdown 習題引用區塊呼叫：
+// exam-question(題號, 出處, 題目, 選項陣列)。
 // 淺藍灰網底灰階可辨識且不影響閱讀；block 上下留白形成題目間 padding；選項逐行無列點。
 #let exam-question-bg = rgb("#F4F6F8")
 #let exam-question(number, source, question, options) = block(

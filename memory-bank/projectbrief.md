@@ -48,17 +48,20 @@ Intermediate level (3 subjects, 48 chapters, added 2026-12-08 in `3c0b5aa`):
 All five subjects' chapters are typeset into A5 saddle-stitch reference books
 via the `book_project/` Typst pipeline (commit `9b725bd`; extended to all 5
 subjects + Mermaid diagram rendering; typography aligned to the Chinese
-technical-book spec and an EPUB 3 pipeline added in `eebed01`): Subject 1
+technical-book spec and an EPUB 3 pipeline added in `7ad43f5`; version metadata added in `3269192`): Subject 1
 《人工智慧基礎概論：從原理到企業應用》, Subject 2《生成式 AI 應用與規劃》,
 Subject 3《人工智慧技術應用規劃》, Subject 4《大數據處理分析與應用》,
 Subject 5《機器學習技術與應用》. Each book ships a print PDF (A5 + 3 mm bleed,
 page count a multiple of 4, fonts embedded), a reading preview PDF, and a
 reflowable EPUB 3, produced from the same Markdown source. Flowcharts are
 authored as ```mermaid blocks and pre-rendered to PNG via mermaid-cli. The
-full 5-subject PDF + EPUB rebuild was completed 2026-12-20 (print
-500/528/456/484/484 pp; preview 499/525/454/484/483 pp; all 5 subjects 0 text
-overflows, fonts embedded, CJK TC-only). PDF/X-4, ICC profile, and CMYK
-finalization await printer confirmation (see
+on-disk preflight reports (2026-12-20) list print
+528/456/484/484 pp and preview 525/455/484/483 pp for Subjects 2–5; all 5
+subjects have 0 text overflows, fonts embedded, CJK TC-only. Subject 1 was
+rebuilt on 2026-12-26 after its GitHub LaTeX math conversion and is now
+500 pp print / 500 pp preview + EPUB (decision #23). PDF metadata records build
+source `5578d8c`, whose tree is identical to HEAD `6849c85`. PDF/X-4, ICC profile, and
+CMYK finalization await printer confirmation (see
 `book_project/subjects/*/reports/print_preflight.md`; reports are regenerable,
 gitignored artifacts).
 
@@ -68,11 +71,12 @@ gitignored artifacts).
    (114年12月版) and Intermediate edition (115年12月版, incl. 115年04月 errata).
 2. Official errata sheets (114年04月版 / 115年04月版) — all corrections
    are already incorporated into the text.
-3. Official past-exam questions (考古題) — 6 sets × 50 questions embedded as
-   `## 習題` sections in 62 chapters (2026-12-10; heading renamed from
-   `## 考古題例題`); answers follow the
-   examining authority's announcements, 解講 are the author's synthesis
-   (decision #15).
+3. Official past-exam questions (考古題) — the external tracker records 19 sets
+   × 50 questions, while the current Markdown audit finds 949 `:::exam` cards
+   in 73 `## 習題` sections; `115年第一次, 第17題` is missing from Subject 1
+   ch.6 and needs reconciliation (2026-12-10 insertion; heading renamed from
+   `## 考古題例題`; decisions #15/#17/#18). Answers follow the examining
+   authority's announcements, 解講 are the author's synthesis.
 4. Author's professional knowledge and public online materials — marked with
    the extended tag (`<mark>延伸</mark>`; junior Subject 2 chapters still use
    〔延伸〕 in places) or `<mark>補充</mark>` inside 考古題解講.
@@ -112,7 +116,7 @@ IPAS_AI/
 ├── 科目五_機器學習技術與應用/    # Intermediate: 16 chapters + course outline + TOC + 附錄 A
 ├── book_project/                  # Typst A5 saddle-stitch publishing pipeline
 │   ├── config.yaml                # single source of truth (titles, pages, fonts; subject1-5)
-│   ├── scripts/                   # analyze / md2typst / build / build_epub / render_mermaid / print / validate / render / clean
+│   ├── scripts/                   # analyze / md2typst / build / build_epub / version_info / render_mermaid / print / validate / render / clean
 │   ├── templates/                 # styles.typ, chapter.typ, epub.css (hand-written sources)
 │   ├── tools/mermaid/             # mermaid-cli npm toolchain (configs versioned; node_modules gitignored)
 │   └── subjects/subject{1..5}/    # reports/ + assets/ + chapters/ + output/ (all generated, gitignored)

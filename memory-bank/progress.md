@@ -1,15 +1,15 @@
 # Progress
 
-> Last updated: 2026-12-20 (synced after all 19 past-exam sets landed,
-> 附錄 A for all 5 subjects, typography-spec alignment + EPUB 3 pipeline,
-> and a full 5-subject PDF + EPUB rebuild; decisions #19–21)
+> Last updated: 2026-12-26 (HEAD `4970110` with an uncommitted working tree;
+> Subject 1 GitHub LaTeX math conversion complete and rebuilt — 500 pp print /
+> 500 pp preview + EPUB; decisions #19–23)
 
 ## Overview
 
 - Chapters: **80 / 80 done** (Subject 1: 16/16, Subject 2: 16/16, Subject 3: 16/16, Subject 4: 16/16, Subject 5: 16/16)
 - Course outlines: 5 / 5 done
 - Reference-book TOCs: 5 / 5 done (Subject 1 TOC is the 2nd edition)
-- Past-exam question banks (習題): **19 sets / 950 questions done** (embedded in chapter files; layout per decision #18 — sequential numbering, per-question source `[115年第二次, 第N題]`, shaded `:::exam` cards, high-school-graduate reader positioning). Per-subject: Subject 1 = 250 (5 sets), Subject 2 = 250 (5 sets), Subject 3 = 150 (3 sets), Subject 4 = 150 (3 sets), Subject 5 = 150 (3 sets); 73 chapters carry a `## 習題` section. All 19 sets inserted via `insert_examples_v2.py` (new-format script with duplicate-insert guard); the tracker `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md` shows **19/19 complete**. Full 5-subject PDF + EPUB rebuild done 2026-12-20.
+- Past-exam question banks (習題): the tracker records **19 sets / 950 questions**, but the current Markdown audit finds **949 `:::exam` cards in 73 chapters** (Subject 1 = 249; Subject 2 = 250; Subjects 3–5 = 150 each). `115年第一次, 第17題` is missing from Subject 1 ch.6, so reconcile before marking the bank complete. Layout per decision #18 — sequential numbering, per-question source annotations, shaded `:::exam` cards, high-school-graduate reader positioning. All 19 sets were inserted via `insert_examples_v2.py`; `/mnt/sdcard/IPAS_AI_考古題/_pipeline/RESUME.md` shows **19/19 complete**. Full 5-subject PDF + EPUB rebuild done 2026-12-20.
 - Appendices: Subject 1 **附錄 A「課後練習參考答案」** (`科目一_附錄_課後練習參考答案.md`; all 16 chapters done 2026-12-12 — ch.1–9 full answers written here; ch.10–15 full 解析 moved here from the chapters, which now carry pointer notes 「收錄於附錄 A」; ch.16 notes its 16.8 綜合練習). Listed in Subject 1 TOC under ## 附錄 as 附錄 A; **Subject 1 keeps only this appendix** (planned errata/glossary/regulation/bibliography/schedule appendices removed 2026-12-12 per user instruction). Included in the PDF via `appendix_glob: 科目一_附錄_*.md` (paginated, in TOC + outline). **Subjects 2–5 same appendix done 2026-12-13** (imitating commit `a96bda3`): `科目X_附錄_課後練習參考答案.md` for each subject — all 16 chapters' 課後練習 答案與解析 moved from the chapters, which carry pointer notes 「收錄於附錄 A」; 7.4/12.4 複習題強化練習 answers (S2 ch.7/12), 16.3 綜合模擬評量 解析 (S5 ch.16) and all 習題 past-exam answers kept in-chapter. Each TOC lists only 附錄 A (planned mock-exam appendices removed, same as Subject 1); `appendix_glob` added to config.yaml for subjects 2–5
 - README: updated 2026-12-08 to cover all 5 subjects (badge 80/80); committed in `e0f83a97`
 - Book production (`book_project/` Typst pipeline): ✅ **all 5 subjects built**
@@ -30,9 +30,9 @@
 | 3 | 第三章 人工智慧的技術架構與技術選型 | done |
 | 4 | 第四章 數據蒐集與數據結構 | done |
 | 5 | 第五章 數據清洗與數據轉換 | done |
-| 6 | 第六章 數據分析概述 | done |
-| 7 | 第七章 中央趨勢與分散程度 | done |
-| 8 | 第八章 抽樣變異與機率模型 | done |
+| 6 | 第六章 數據分析 | done |
+| 7 | 第七章 統計基礎 | done |
+| 8 | 第八章 統計方法 | done |
 | 9 | 第九章 統計推論與假設檢定 | done |
 | 10 | 第十章 探索性與驗證性資料分析 | done |
 | 11 | 第十一章 機器學習基本原理 | done |
@@ -142,7 +142,7 @@
 | Markdown → Typst conversion (16 chapters) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Mermaid diagrams rendered (PNG cache) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `book_print.pdf` (A5 + 3 mm bleed) | ✅ 500 pp | ✅ 528 pp | ✅ 456 pp | ✅ 484 pp | ✅ 484 pp |
-| `book_preview.pdf` (A5, bookmarks) | ✅ 499 pp | ✅ 525 pp | ✅ 454 pp | ✅ 484 pp | ✅ 483 pp |
+| `book_preview.pdf` (A5, bookmarks) | ✅ 500 pp | ✅ 525 pp | ✅ 455 pp | ✅ 484 pp | ✅ 483 pp |
 | `book.epub` (EPUB 3 reflowable) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Content audit (16/16 chapters, 0 errors) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Layout audit + preflight reports | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -159,16 +159,18 @@
 4. [x] Expand repository to 5 subjects (junior + intermediate) — committed in
    `3c0b5aa`; README + memory bank resynced 2026-12-08, committed in
    `e0f83a97`
-5. [x] Add past-exam question banks (習題) — **19 sets / 950 questions** embedded
-   in 73 chapters (decision #15); layout redesigned 2026-12-10 (decision #18);
-   all 19 sets complete per the RESUME.md tracker
+5. [x] Insert past-exam question banks (習題) — all 19 sets are recorded complete
+   per the RESUME.md tracker (decision #15); layout redesigned 2026-12-10
+   (decision #18). Current source audit: 949 cards in 73 chapters, with the
+   missing `115年第一次, 第17題` flagged below
 6. [x] Standardize diagrams on Mermaid — all flowcharts rewritten + rendering
    integrated (`render_mermaid.py`, decision #14); the interim ```flow
    mechanism was removed from `md2typst.py`
 7. [x] Re-verify the print pipeline under the current environment (Typst
    0.15.1, Python 3.12.3) — full 5-subject rebuild + revalidation done
    2026-12-10; print-PDF drift resolved (decision #16)
-8. [ ] Push the unpushed commit (`eebed01`) to origin/main
+8. [x] Git baseline verified — HEAD was `6849c85` at the 2026-12-25 sync;
+   current HEAD is `4970110` ("Change ch6 title") with an uncommitted working tree
 9. [ ] Convert the last legacy ```flow block (Subject 2 ch.3) to ```mermaid;
    optionally prune unused flow defs in `styles.typ`
 10. [ ] Refresh `book_project/README.md` (5-subject scope, current task
@@ -197,6 +199,19 @@
     level — the 2026-12-10 pass updated section intros/framing only; the
     existing explanatory text was kept
 
+16. [ ] Reconcile the exam-card mismatch: current Markdown has 949 cards versus
+    the tracker's 950; restore or intentionally remove `115年第一次, 第17題`
+    from Subject 1 ch.6 and update the tracker/audit accordingly
+17. [ ] Refresh the root `README.md` Subject 1 ch.7/8 links and titles after the
+    rename (`統計基礎` / `統計方法`)
+18. [x] Subject 1 editorial revisions + versioned PDF/EPUB metadata — commits
+    `3269192` and `6849c85` (decision #22)
+
+19. [x] Subject 1 GitHub LaTeX math conversion — done 2026-12-26 (decision
+    #23): all 16 chapters, 附錄 A, TOC, and course outline use `$...$` /
+    `$$...$$`; `md2typst.py` (Pandoc → Typst) and `build_epub.py`
+    (`tex_math_dollars` + MathML) updated; Subject 1 rebuilt at 500 pp print /
+    500 pp preview + EPUB. Subjects 2–5 still use Unicode/plain-text math.
 ## Legend
 
 done = complete; in progress = being worked on; [ ] = to do

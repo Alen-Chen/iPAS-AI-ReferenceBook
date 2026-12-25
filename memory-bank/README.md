@@ -35,6 +35,6 @@ changes.
 > bank is written in English for tooling and collaborator convenience; Chinese
 > filenames and titles are kept verbatim where they are identifiers.
 
-> Last updated: 2026-12-20 (synced after all 19 past-exam sets landed,
-> 附錄 A for all 5 subjects, typography-spec alignment + EPUB 3 pipeline,
-> and the full 5-subject PDF + EPUB rebuild; decisions #19–21)
+> Last updated: 2026-12-26 (HEAD `4970110` with an uncommitted working tree;
+> Subject 1 GitHub LaTeX math conversion and rebuild, Subject 1 now 500 pp
+> print / 500 pp preview; decisions #19–23)

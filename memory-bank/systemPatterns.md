@@ -3,7 +3,10 @@
 ## File Naming Conventions
 
 - Chapter files: `科目X_參考書_第Y章_標題.md` (Y is a Chinese numeral:
-  一, 二, ... 十六).
+  一, 二, ... 十六). Subject 1 ch.6 is `科目一_參考書_第六章_數據分析.md`;
+  ch.7/8 are `科目一_參考書_第七章_統計基礎.md` and
+  `科目一_參考書_第八章_統計方法.md` (renamed in commit `3269192`); keep
+  TOC, course-outline, and README links aligned.
 - Course outline: `科目X_科目名稱_課程大綱.md`.
 - Reference-book TOC: `科目X_科目名稱_參考書目錄.md`.
 - All live inside their subject folder: `科目一_人工智慧基礎概論/`,
@@ -20,7 +23,7 @@
    older Subject 2 files).
 4. Body sections numbered `## Y.Z 節名` with subsections `### Y.Z.W`.
 5. Chapter-end `## 課後練習` exercises (renamed from `## 複習題` on
-   2026-12-10) and, in the 62 chapters that carry past-exam questions,
+   2026-12-10) and, in the 73 chapters that carry past-exam questions,
    `## 習題` (renamed from `## 考古題例題`); case discussions per the TOC plan.
 
 ## Content Marking Conventions
@@ -33,7 +36,8 @@
   already used in the subject folder you are editing.
 - **Supplementary marker (2026-12-10)**: `<mark>補充</mark>` tags the
   `**補充知識點**` blocks inside 習題 (past-exam) 解講 (supplementary
-  knowledge beyond the exam question itself); used in 65 chapter files.
+  knowledge beyond the exam question itself); used in 71 current chapter files.
+  Revised passages may omit the tag, so it is not a completeness check.
 - **Chapter-end section names (2026-12-10)**: `## 課後練習` (author's
   exercises; formerly `## 複習題`) and `## 習題` (official past-exam
   questions; formerly `## 考古題例題`; decision #17). Numbered sections
@@ -48,6 +52,21 @@
   relevant.
 - Tables are used for classifications and comparisons (e.g., Type I/II error
   table, the five adoption-evaluation criteria, the four adoption phases).
+
+## Mathematical Expressions (2026-12-26, decision #23)
+
+- Subject 1 (all 16 chapters, 附錄 A, TOC, and course outline) now uses
+  GitHub LaTeX math: inline `$...$` and display `$$...$$` on their own lines,
+  rendered by GitHub/MathJax, converted to Typst by `md2typst.py` via Pandoc,
+  and to MathML by `build_epub.py`.
+- Use LaTeX for Greek letters, sub/superscripts, fractions, sums, roots,
+  inequalities, conditionals (`\mid`), and absolute values (`\lvert...\rvert`).
+  Keep Chinese inside math only via `\text{...}` when the expression needs it.
+- Do **not** convert conceptual `＝` definitions, workflow `×`, code, Mermaid
+  blocks, URLs, or currency (`NT$5,000`) into math. In tables, prefer `\mid`
+  / `\lvert` over a raw `|` so table-column splitting stays unambiguous.
+- Subjects 2–5 still contain Unicode/plain-text math and are not yet converted
+  to this convention.
 
 ## Diagram Convention (2026-12-10)
 
@@ -71,8 +90,10 @@
 
 - Official past-exam questions are embedded **inside the chapter files** they
   relate to (not separate question-bank files), as a `## 習題` section near
-  the chapter end (62 chapters carry the section; heading renamed from
-  `## 考古題例題` on 2026-12-10).
+  the chapter end (73 chapters carry the section; heading renamed from
+  `## 考古題例題` on 2026-12-10). The current source audit finds 949 cards;
+  `115年第一次, 第17題` is missing from Subject 1 ch.6 and is tracked as an open
+  reconciliation issue.
 - **Layout**: questions are numbered **sequentially (1, 2, 3…) within each
   chapter**; the former `### <exam-session>` group headings are **removed**.
   Each question carries a **source annotation after the stem**:
@@ -92,9 +113,9 @@
   author's synthesis.
 - Exam-session numbering ≠ book-subject numbering for intermediate level:
   exam 中級第一科 = book Subject 3, 中級第二科 = Subject 4, 中級第三科 =
-  Subject 5. Source years present: 114年第四次 (初級第一/二科), 114年第二次
-  (中級第一/二/三科), 115年第一次 (初級第一科). When adding a set, file
-  questions under the chapter that teaches the topic.
+  Subject 5. Source sessions present: 114年第四次, 114年第二次, 115年第一次,
+  115年第三次, 115年第二次, and 115年第四次. When adding a set, file questions
+  under the chapter that teaches the topic.
 
 ## Authoring Principles
 
