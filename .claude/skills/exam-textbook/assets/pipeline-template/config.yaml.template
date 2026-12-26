@@ -1,0 +1,130 @@
+# 考試參考書 — 出版建置設定範例（exam-textbook 管線模板）
+# 本檔案為 build.py / analyze.py 的唯一設定來源。
+# 注意：正常流程由 scaffold_project.py 依 exam-textbook.config.yaml 產生
+# book_project/config.yaml；本範例僅供手動調整 books: 區塊時參考。
+# 新增科目時複製一筆 books 項目，並設定 expected_chapters / language；
+# --subject 的可用值即 books 的鍵。
+
+version: "1.0.0"   # 版本號（顯示於 PDF/EPUB 版權頁）
+
+books:
+  subject1:
+    subject_id: subject1
+    source_dir: ../科目一_人工智慧基礎概論
+    title: "人工智慧基礎概論：從原理到企業應用"
+    subtitle: "iPAS AI 應用規劃師（初級）科目一 參考書"
+    short_title: "iPAS 科目一 人工智慧基礎概論"   # 偶數頁頁眉
+    chapter_glob: "科目一_參考書_第*章_*.md"
+    appendix_glob: "科目一_附錄_*.md"   # 附錄：收於正文之後、沿用正文阿拉伯頁碼
+    # 前置頁素材（僅使用既有內容，不編造）
+    front_matter_sources:
+      - ../README.md
+      - 科目一_人工智慧基礎概論_參考書目錄.md
+      - 科目一_人工智慧基礎概論_課程大綱.md
+
+  subject2:
+    subject_id: subject2
+    source_dir: ../科目二_生成式AI應用與規劃
+    title: "生成式 AI 應用與規劃"
+    subtitle: "iPAS AI 應用規劃師（初級）科目二 參考書"
+    short_title: "iPAS 科目二 生成式 AI 應用與規劃"
+    chapter_glob: "科目二_參考書_第*章_*.md"
+    appendix_glob: "科目二_附錄_*.md"   # 附錄：收於正文之後、沿用正文阿拉伯頁碼
+    front_matter_sources:
+      - ../README.md
+      - 科目二_生成式AI應用與規劃_參考書目錄.md
+      - 科目二_生成式AI應用與規劃_課程大綱.md
+
+  subject3:
+    subject_id: subject3
+    source_dir: ../科目三_人工智慧技術應用規劃
+    title: "人工智慧技術應用規劃"
+    subtitle: "iPAS AI 應用規劃師（中級）科目三 參考書"
+    short_title: "iPAS 科目三 人工智慧技術應用規劃"
+    chapter_glob: "科目三_參考書_第*章_*.md"
+    appendix_glob: "科目三_附錄_*.md"   # 附錄：收於正文之後、沿用正文阿拉伯頁碼
+    front_matter_sources:
+      - ../README.md
+      - 科目三_人工智慧技術應用規劃_參考書目錄.md
+      - 科目三_人工智慧技術應用規劃_課程大綱.md
+
+  subject4:
+    subject_id: subject4
+    source_dir: ../科目四_大數據處理分析與應用
+    title: "大數據處理分析與應用"
+    subtitle: "iPAS AI 應用規劃師（中級）科目四 參考書"
+    short_title: "iPAS 科目四 大數據處理分析與應用"
+    chapter_glob: "科目四_參考書_第*章_*.md"
+    appendix_glob: "科目四_附錄_*.md"   # 附錄：收於正文之後、沿用正文阿拉伯頁碼
+    front_matter_sources:
+      - ../README.md
+      - 科目四_大數據處理分析與應用_參考書目錄.md
+      - 科目四_大數據處理分析與應用_課程大綱.md
+
+  subject5:
+    subject_id: subject5
+    source_dir: ../科目五_機器學習技術與應用
+    title: "機器學習技術與應用"
+    subtitle: "iPAS AI 應用規劃師（中級）科目五 參考書"
+    short_title: "iPAS 科目五 機器學習技術與應用"
+    chapter_glob: "科目五_參考書_第*章_*.md"
+    appendix_glob: "科目五_附錄_*.md"   # 附錄：收於正文之後、沿用正文阿拉伯頁碼
+    front_matter_sources:
+      - ../README.md
+      - 科目五_機器學習技術與應用_參考書目錄.md
+      - 科目五_機器學習技術與應用_課程大綱.md
+
+# 頁面規格（A5 騎馬釘）
+page:
+  trim_width_mm: 148
+  trim_height_mm: 210
+  bleed_mm: 3            # 印刷版 MediaBox = 154 x 216；TrimBox/BleedBox 如右
+  # 邊界為「裁切後成品」之邊界；印刷版自動 +bleed_mm
+  margin_top_mm: 15
+  margin_bottom_mm: 18
+  margin_inside_mm: 18   # 裝訂側（奇偶頁自動鏡像）
+  margin_outside_mm: 14
+
+# 字級（pt）
+font_sizes:
+  chapter_title: 24      # 章標題（規範 20–24）
+  h1: 17                 # 第一層標題（章內 ## 節；規範 15–17）
+  h2: 13                 # 第二層標題（### 小節；規範 12–13）
+  h3: 12                 # 第三層標題
+  body: 10.5             # 正文（規範 10–10.5）
+  table: 9.5             # 表格內容（規範 8.5–9.5）
+  caption: 9             # 圖說（規範 8–9）
+  header: 8              # 頁眉
+  page_number: 8         # 頁碼（規範 8）
+  note: 9                # 註解（規範 8–9）
+  code_block: 8.5        # 區塊程式碼（規範 8.5–9）
+  code_inline: 9         # 行內程式碼（規範 8.5–9）
+
+# 字體堆疊（fontconfig 解析）
+fonts:
+  body: ["Noto Sans CJK TC", "Noto Sans"]
+  heading: ["Noto Sans CJK TC", "Noto Sans"]
+  code: ["JetBrainsMono NF", "Noto Sans Mono CJK TC", "Noto Sans Mono"]
+  quote: ["Noto Serif CJK TC", "Noto Serif"]
+
+# 色彩系統（黑白為主；彩色须可灰階辨識）
+colors:
+  chapter_accent: "#1F3A5F"   # 深藍：章節識別／主要標題
+  body: "#000000"             # 100% K 黑（正文）
+  secondary: "#404040"        # 深灰：次要文字
+  info_bg: "#F2F2F2"          # 淺灰：資訊框背景
+  exam_accent: "#1F4E79"      # 少量藍：考試重點
+
+# 行距與段落
+paragraph:
+  leading: 1.55          # 1.5–1.65 範圍
+  justify: true
+
+# 目錄
+toc:
+  depth: 2               # 章（=）＋節（==）；必要時第三層
+  title: "目錄"
+
+# 騎馬釘
+binding:
+  page_count_multiple: 4 # 總頁數须為 4 的倍數，不足時末尾補空白頁

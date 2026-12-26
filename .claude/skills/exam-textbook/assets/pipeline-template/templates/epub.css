@@ -1,0 +1,133 @@
+/* epub.css — EPUB 3 重排（reflowable）樣式。
+ * 依「中文技術書籍字型與排版規範」§9：
+ *   正文 Noto Sans TC、程式碼 JetBrains Mono、引用 Noto Serif TC。
+ * CJK 字型採系統 fallback（完整嵌入 16MB+ 不切實際）；
+ * 程式碼長行橫向捲動；表格在手機／平板可閱讀。
+ * 由 scripts/build_epub.py 以 --css 嵌入 EPUB。
+ */
+
+/* ── 正文與段落（§4：行距 1.5–1.65、段落間距）── */
+body {
+  font-family: "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC",
+               "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 1em;
+  line-height: 1.6;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 0 4px;
+  text-align: justify;
+  hanging-punctuation: first allow-end;
+}
+p { margin: 0 0 0.8em 0; }
+
+/* ── 標題層級（§3：章 20–24pt、節 15–17、小節 12–13；EPUB 以 em 相對字級）── */
+h1 { font-size: 1.6em; font-weight: 700; margin: 1.2em 0 0.6em; line-height: 1.3; }
+h2 { font-size: 1.3em; font-weight: 700; margin: 1.1em 0 0.5em; line-height: 1.3; }
+h3 { font-size: 1.1em; font-weight: 700; margin: 1em 0 0.4em; line-height: 1.3; }
+h4 { font-size: 1em; font-weight: 700; margin: 0.9em 0 0.3em; line-height: 1.3; }
+h1, h2, h3, h4 { color: #1a1a1a; page-break-after: avoid; }
+
+/* ── 行內程式碼（§2.3：JetBrains Mono + CJK fallback）── */
+code {
+  font-family: "JetBrains Mono", "JetBrainsMono NF", "Noto Sans Mono CJK TC",
+               "Source Han Mono TC", monospace;
+  font-size: 0.92em;
+}
+
+/* ── 區塊程式碼（§7：淺色背景、與正文區隔、長行橫向捲動、不截斷）── */
+pre {
+  font-family: "JetBrains Mono", "JetBrainsMono NF", "Noto Sans Mono CJK TC",
+               "Source Han Mono TC", monospace;
+  font-size: 0.85em;
+  line-height: 1.45;
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 0.6em 0.8em;
+  margin: 0.8em 0;
+  overflow-x: auto;          /* 長行橫向捲動（§7／§9） */
+  white-space: pre;          /* 保留原始縮排與換行，不任意截斷 */
+  word-break: normal;
+}
+pre code { font-size: 1em; background: none; padding: 0; }
+
+/* ── 表格（§5：簡潔線條、表頭粗體、數字對齊、行動可讀）── */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.8em 0;
+  font-size: 0.92em;
+}
+th {
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 2px solid #999;
+  padding: 0.4em 0.5em;
+}
+td {
+  border-bottom: 1px solid #ddd;
+  padding: 0.4em 0.5em;
+  vertical-align: top;
+}
+/* 數字／百分比／英文縮寫保持對齊（§5.6） */
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* 表格在窄屏可橫向捲動，不壓縮字級（§5.10） */
+@media (max-width: 480px) {
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* ── 引用框（§2.2：Noto Serif TC 宋體）── */
+blockquote {
+  font-family: "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC",
+               "PMingLiU", serif;
+  margin: 0.8em 0;
+  padding: 0.5em 0.9em;
+  background: #f7f7f7;
+  border-left: 3px solid #555;
+}
+blockquote p { margin: 0.3em 0; }
+
+/* ── 題目卡／考試提醒（淺色底，與正文區隔）── */
+.exam-box, .exam {
+  background: #f0f4f8;
+  border: 1px solid #cdd9e5;
+  border-radius: 4px;
+  padding: 0.6em 0.9em;
+  margin: 0.8em 0;
+}
+/* 題目卡出處（小字灰色，對應 PDF exam-question 的 source） */
+.exam-src {
+  font-size: 0.85em;
+  color: #666;
+}
+/* 題目卡內段落間距（題幹＋各選項） */
+.exam-box p { margin: 0.35em 0; }
+.exam-box p:first-child { margin-top: 0; }
+.exam-box p:last-child { margin-bottom: 0; }
+
+/* ── 延伸／補充高亮（與 PDF 之 mark-extend／mark-supplement 對應）── */
+mark, .mark-extend, .mark-supplement {
+  background: #fff3cd;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* ── 圖片與流程圖（§6／§9：向量 SVG 優先、不超出頁面）── */
+img, svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.8em auto;
+}
+figure { margin: 0.8em 0; text-align: center; }
+figcaption { font-size: 0.85em; color: #555; margin-top: 0.3em; }
+
+/* ── 清單 ── */
+ul, ol { margin: 0.5em 0 0.8em; padding-left: 1.6em; }
+li { margin: 0.2em 0; }
+
+/* ── 連結（黑白列印仍可辨識：底線）── */
+a { color: #1a1a1a; text-decoration: underline; }
+
+/* ── 水平線 ── */
+hr { border: none; border-top: 1px solid #ccc; margin: 1.2em 0; }
