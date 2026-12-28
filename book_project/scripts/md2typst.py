@@ -50,6 +50,12 @@ def _math_to_typst(latex: str, inline: bool = False) -> str:
     converted = pypandoc.convert_text(
         f"$${latex}$$", "typst", format="markdown+tex_math_dollars"
     ).strip()
+    # Pandoc 3.9 的 Typst 寫出器有兩處與 Typst 0.15.1 不相容的對應：
+    #   \cap -> sect（Typst 數學模式無 sect 符號，交集為 inter，編譯報錯）
+    #   \mid -> divides（會誤排成除號 ÷；條件機率應為 mid 的垂直線）
+    # \div 對應為 div（不同詞），故 divides 只可能來自 \mid，安全改寫。
+    converted = re.sub(r"\bsect\b", "inter", converted)
+    converted = re.sub(r"\bdivides\b", "mid", converted)
     if inline and converted.startswith("$") and converted.endswith("$"):
         # Typst 將 `$ ... $` 與 `$...$` 視為不同排版；行內公式須壓縮。
         converted = "$" + converted[1:-1].strip() + "$"
