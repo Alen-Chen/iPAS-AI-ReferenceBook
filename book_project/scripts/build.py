@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 from md2typst import convert_chapter_file, MarkdownToTypst
-from version_info import get_version_info
+from version_info import commit_version, resolve_version
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -74,14 +74,13 @@ def esc(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list, appendices: list) -> str:
+def generate_book_typ(book_cfg: dict, config: dict, bleed: bool, chapters: list, appendices: list, version_line: str) -> str:
     page = config["page"]
     fs = config["font_sizes"]
     fonts = config["fonts"]
     colors = config["colors"]
     para = config["paragraph"]
     toc = config["toc"]
-    version_line = get_version_info(config)["version_line"]
 
     if bleed:
         pw, ph, add = page["trim_width_mm"] + 2 * page["bleed_mm"], page["trim_height_mm"] + 2 * page["bleed_mm"], page["bleed_mm"]
@@ -256,6 +255,9 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"[build] === {book_cfg['title']} ===")
+    # 依內容雜湊決定本書版本（僅在記憶體決定；兩變體皆成功後才寫回 versions.yaml）
+    info = resolve_version(subject_id, book_cfg)
+    print(f"[build] {subject_id} 版本 {info['version']}（{info['bump_kind']}）")
     # 先渲染 mermaid 流程圖為 PNG（md2typst 需讀其尺寸做自適應輸出；增量快取）
     from render_mermaid import render_subject
     if not render_subject(subject_id, book_cfg):
@@ -270,7 +272,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
     ok = True
     for variant in variants:
         bleed = (variant == "print")
-        typ = generate_book_typ(book_cfg, config, bleed, chapters, appendices)
+        typ = generate_book_typ(book_cfg, config, bleed, chapters, appendices, info["version_line"])
         book_typ_path = subject_dir / f"book_{variant}.typ"
         book_typ_path.write_text(typ, encoding="utf-8")
         if variant == "print":
@@ -281,6 +283,8 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
             print(f"[build] ✓ {out_pdf.name}")
         else:
             ok = False
+    if ok and info["needs_commit"]:
+        commit_version(subject_id, info)
     return ok
 
 

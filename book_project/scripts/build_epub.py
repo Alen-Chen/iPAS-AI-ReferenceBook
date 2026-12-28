@@ -28,7 +28,7 @@ import yaml
 from analyze import scan_chapters
 from md2typst import mermaid_hash, parse_exam_blockquote
 from render_mermaid import render_subject
-from version_info import get_version_info
+from version_info import commit_version, resolve_version
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -177,9 +177,11 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
     out_dir = subject_dir / "output"
     out_dir.mkdir(parents=True, exist_ok=True)
     assets_dir = subject_dir / "assets" / "mermaid"
-    version_info = get_version_info(config)
+    # 依內容雜湊決定本書版本（僅在記憶體決定；EPUB 成功產生後才寫回 versions.yaml）
+    info = resolve_version(subject_id, book_cfg)
 
     print(f"[build_epub] === {book_cfg['title']} ===")
+    print(f"[build_epub] {subject_id} 版本 {info['version']}（{info['bump_kind']}）")
 
     # 1. 渲染 mermaid SVG（向量，供 EPUB；增量快取）
     if not render_subject(subject_id, book_cfg, svg=True):
@@ -194,7 +196,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
         return False
 
     # 3. 串接前置頁＋章節＋附錄
-    parts = [_front_matter(book_cfg, version_info["version_line"])]
+    parts = [_front_matter(book_cfg, info["version_line"])]
     for m in metas:
         md = m.source_path.read_text(encoding="utf-8")
         parts.append(_preprocess(md, assets_dir))
@@ -227,7 +229,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
         f"--metadata=title={book_cfg['title']}",
         "--metadata=author=Alen Chen",
         "--metadata=lang=zh-Hant",
-        f"--metadata=date={version_info['build_date']}",
+        f"--metadata=date={info['build_date']}",
     ]
     try:
         pypandoc.convert_file(
@@ -246,6 +248,8 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
     if not epub_path.exists():
         print(f"[build_epub] EPUB 未產生：{epub_path}", file=sys.stderr)
         return False
+    if info["needs_commit"]:
+        commit_version(subject_id, info)
     size_kb = epub_path.stat().st_size // 1024
     print(f"[build_epub] ✓ book.epub（{len(metas)} 章，{size_kb} KB）")
     return True
