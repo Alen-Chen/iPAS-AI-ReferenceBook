@@ -41,7 +41,7 @@
     {
       "label": "print: 全部科目（出血框＋補頁至 4 倍數）",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject1/output/book_print.pdf --out subjects/subject1/output/book_print.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject2/output/book_print.pdf --out subjects/subject2/output/book_print.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject3/output/book_print.pdf --out subjects/subject3/output/book_print.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject4/output/book_print.pdf --out subjects/subject4/output/book_print.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject5/output/book_print.pdf --out subjects/subject5/output/book_print.pdf",
+      "command": "${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject1/output/人工智慧基礎概論_從原理到企業應用_印刷版.pdf --out subjects/subject1/output/人工智慧基礎概論_從原理到企業應用_印刷版.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject2/output/生成式 AI 應用與規劃_印刷版.pdf --out subjects/subject2/output/生成式 AI 應用與規劃_印刷版.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject3/output/人工智慧技術應用規劃_印刷版.pdf --out subjects/subject3/output/人工智慧技術應用規劃_印刷版.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject4/output/大數據處理分析與應用_印刷版.pdf --out subjects/subject4/output/大數據處理分析與應用_印刷版.pdf && ${workspaceFolder}/.venv/bin/python3 scripts/make_print_pdf.py --in subjects/subject5/output/機器學習技術與應用_印刷版.pdf --out subjects/subject5/output/機器學習技術與應用_印刷版.pdf",
       "problemMatcher": []
     },
     {
@@ -54,13 +54,13 @@
       "label": "epub: 全部科目（EPUB 3 重排版＋SVG 流程圖）",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python3 scripts/build_epub.py",
-      "detail": "將五科目 Markdown 彙整為 EPUB 3 重排版（Pandoc via pypandoc_binary）；mermaid 流程圖渲染為 SVG 向量嵌入、epub.css 樣式；輸出 subjects/<id>/output/book.epub",
+      "detail": "將五科目 Markdown 彙整為 EPUB 3 重排版（Pandoc via pypandoc_binary）；mermaid 流程圖渲染為 SVG 向量嵌入、epub.css 樣式；輸出 subjects/<id>/output/{書名}.epub",
       "problemMatcher": []
     },
     {
       "label": "preview: 全部科目縮圖總覽（全頁 PNG 網格）",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject1/output/book_preview.pdf --out preview_renders/s1 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject2/output/book_preview.pdf --out preview_renders/s2 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject3/output/book_preview.pdf --out preview_renders/s3 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject4/output/book_preview.pdf --out preview_renders/s4 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject5/output/book_preview.pdf --out preview_renders/s5 --grid",
+      "command": "${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject1/output/人工智慧基礎概論_從原理到企業應用_預覽版.pdf --out preview_renders/s1 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject2/output/生成式 AI 應用與規劃_預覽版.pdf --out preview_renders/s2 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject3/output/人工智慧技術應用規劃_預覽版.pdf --out preview_renders/s3 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject4/output/大數據處理分析與應用_預覽版.pdf --out preview_renders/s4 --grid && ${workspaceFolder}/.venv/bin/python3 scripts/render_preview.py --pdf subjects/subject5/output/機器學習技術與應用_預覽版.pdf --out preview_renders/s5 --grid",
       "problemMatcher": []
     },
     {

@@ -10,7 +10,7 @@
   3. 前置頁（書名頁＋版權聲明）＋ 章節 ＋ 附錄 串接為單一 Markdown。
   4. 以 pypandoc（Pandoc 3.x）轉為 EPUB 3，嵌入 templates/epub.css。
 
-輸出：subjects/<id>/output/book.epub
+輸出：subjects/<id>/output/{書名}.epub
 
 用法：
     python3 build_epub.py                 # 建置全部五科目
@@ -27,6 +27,7 @@ import yaml
 
 from analyze import scan_chapters
 from md2typst import mermaid_hash, parse_exam_blockquote
+from output_names import epub_name
 from render_mermaid import render_subject
 from version_info import commit_version, resolve_version
 
@@ -214,7 +215,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
         print("[build_epub] 找不到 pypandoc。請先安裝：pip install pypandoc_binary", file=sys.stderr)
         return False
 
-    epub_path = out_dir / "book.epub"
+    epub_path = out_dir / epub_name(book_cfg["title"])
     # 在 assets 目錄建立 book.md（與 SVG 同目錄），Pandoc 以輸入檔目錄解析資源，
     # 故 ![流程圖](<hash>.svg) 能正確嵌入 EPUB。
     assets_dir.mkdir(parents=True, exist_ok=True)
@@ -251,7 +252,7 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict) -> bool:
     if info["needs_commit"]:
         commit_version(subject_id, info)
     size_kb = epub_path.stat().st_size // 1024
-    print(f"[build_epub] ✓ book.epub（{len(metas)} 章，{size_kb} KB）")
+    print(f"[build_epub] ✓ {epub_path.name}（{len(metas)} 章，{size_kb} KB）")
     return True
 
 

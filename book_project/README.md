@@ -6,8 +6,9 @@
 ## 成品規格
 
 - 成品尺寸：A5（148×210mm），印刷版含 3mm 出血（154×216mm）。
-- 印刷版：`book_print.pdf`（MediaBox/TrimBox/BleedBox 已設定、頁數為 4 的倍數、字型嵌入）。
-- 閱讀版：`book_preview.pdf`（A5、含書籤、RGB、正常閱讀順序）。
+- 印刷版：`{書名}_印刷版.pdf`（MediaBox/TrimBox/BleedBox 已設定、頁數為 4 的倍數、字型嵌入）。
+- 閱讀版：`{書名}_預覽版.pdf`（A5、含書籤、RGB、正常閱讀順序）。
+- EPUB：`{書名}.epub`（書名中的全形冒號「：」轉為底線；檔名規則見 `scripts/output_names.py`）。
 - 前置頁：書名頁、版權頁、本書介紹、使用指南、目錄（自動產生、點線導引）。
 - 正文：16 章，奇偶頁頁眉鏡像、頁碼外側、章節開頁。
 
@@ -23,7 +24,7 @@ book_project/
 │   ├── subject1/               # 科目一
 │   │   ├── chapters/           # 由 Markdown 轉換的 chapterNN.typ
 │   │   ├── assets/mermaid/     # 流程圖渲染（<hash>.png 供 PDF、<hash>.svg 供 EPUB）
-│   │   ├── output/             # book_print.pdf / book_preview.pdf / book.epub
+│   │   ├── output/             # {書名}_印刷版.pdf / {書名}_預覽版.pdf / {書名}.epub
 │   │   └── reports/            # chapter_manifest / content_audit / layout_audit / print_preflight
 │   └── subject2..5/            # 科目二～五（同結構）
 ├── templates/                  # styles.typ / chapter.typ / epub.css（手寫來源；book 組裝檔由 build.py 生成）
@@ -32,7 +33,7 @@ book_project/
 │   ├── analyze.py              # Phase 1：掃描 Markdown、產 chapter_manifest + content_audit
 │   ├── md2typst.py             # Markdown → Typst 轉換器
 │   ├── build.py                # Phase 2–3：組裝 book.typ 並編譯兩版 PDF
-│   ├── build_epub.py           # EPUB 3 管線：Markdown → Pandoc → book.epub（重排、SVG 流程圖）
+│   ├── build_epub.py           # EPUB 3 管線：Markdown → Pandoc → {書名}.epub（重排、SVG 流程圖）
 │   ├── render_mermaid.py       # Mermaid 流程圖渲染（PNG 供 PDF、--svg 供 EPUB）
 │   ├── make_print_pdf.py       # 印前：出血框、補頁至 4 倍數
 │   ├── validate.py             # Phase 4：印前驗證、產 print_preflight.md
@@ -102,10 +103,10 @@ python3 scripts/build.py                 # 全部科目
 python3 scripts/build.py --subject subject1   # 或單一科目
 
 # 3. 印前後處理（出血框、補頁）
-python3 scripts/make_print_pdf.py --in subjects/subject1/output/book_print.pdf \
-    --out subjects/subject1/output/book_print.pdf
-python3 scripts/make_print_pdf.py --in subjects/subject2/output/book_print.pdf \
-    --out subjects/subject2/output/book_print.pdf
+python3 scripts/make_print_pdf.py --in subjects/subject1/output/人工智慧基礎概論_從原理到企業應用_印刷版.pdf \
+    --out subjects/subject1/output/人工智慧基礎概論_從原理到企業應用_印刷版.pdf
+python3 scripts/make_print_pdf.py --in subjects/subject2/output/生成式 AI 應用與規劃_印刷版.pdf \
+    --out subjects/subject2/output/生成式 AI 應用與規劃_印刷版.pdf
 
 # 4. Phase 4 驗證（產 print_preflight.md）
 python3 scripts/validate.py --subject subject1 --title "人工智慧基礎概論：從原理到企業應用"
@@ -116,7 +117,7 @@ python3 scripts/build_epub.py                 # 全部科目
 python3 scripts/build_epub.py --subject subject1   # 或單一科目
 
 # 6. 視覺檢查（渲染頁面為 PNG）
-python3 scripts/render_preview.py --pdf subjects/subject1/output/book_preview.pdf \
+python3 scripts/render_preview.py --pdf subjects/subject1/output/人工智慧基礎概論_從原理到企業應用_預覽版.pdf \
     --out preview_renders/s1 --pages 1,14,16,46
 ```
 

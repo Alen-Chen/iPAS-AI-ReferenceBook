@@ -13,6 +13,8 @@ from pathlib import Path
 import pikepdf
 import pymupdf
 
+from output_names import preview_pdf_name, print_pdf_name
+
 MM = 72.0 / 25.4
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -164,18 +166,19 @@ def write_layout_audit(subject_title: str, out_dir: Path, results, notes):
     (out_dir / "layout_audit.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_preflight(subject_title: str, out_dir: Path, print_res, preview_res):
+def write_preflight(subject_title: str, out_dir: Path, print_res, preview_res,
+                    print_name: str, preview_name: str):
     lines = [f"# Print Preflight（印前檢查報告）— {subject_title}", ""]
     lines.append("> 由 `scripts/validate.py` 自動產生。未驗證項绝不標 PASS。")
     lines.append("")
-    lines.append("## 印刷版 book_print.pdf")
+    lines.append(f"## 印刷版 {print_name}")
     lines.append("")
     lines.append("| 检查项 | 结果 | 状态 | 备注 |")
     lines.append("|---|---|:---:|---|")
     for name, val, status, note in print_res:
         lines.append(f"| {name} | {val} | {status} | {note} |")
     lines.append("")
-    lines.append("## 阅读版 book_preview.pdf")
+    lines.append(f"## 阅读版 {preview_name}")
     lines.append("")
     lines.append("| 检查项 | 结果 | 状态 | 备注 |")
     lines.append("|---|---|:---:|---|")
@@ -204,12 +207,14 @@ def main():
     reports = PROJECT_DIR / "subjects" / args.subject / "reports"
     reports.mkdir(parents=True, exist_ok=True)
 
-    print_res = check_print(out_dir / "book_print.pdf")
-    preview_res = check_preview(out_dir / "book_preview.pdf")
-    write_preflight(args.title, reports, print_res, preview_res)
+    print_pdf = out_dir / print_pdf_name(args.title)
+    preview_pdf = out_dir / preview_pdf_name(args.title)
+    print_res = check_print(print_pdf)
+    preview_res = check_preview(preview_pdf)
+    write_preflight(args.title, reports, print_res, preview_res,
+                    print_pdf.name, preview_pdf.name)
 
-    layout_res, layout_notes = check_layout(out_dir / "book_print.pdf",
-                                            out_dir / "book_preview.pdf")
+    layout_res, layout_notes = check_layout(print_pdf, preview_pdf)
     write_layout_audit(args.title, reports, layout_res, layout_notes)
 
     print(f"[validate] {args.subject} print_preflight.md / layout_audit.md 已写入")

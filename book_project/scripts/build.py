@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 from md2typst import convert_chapter_file, MarkdownToTypst
+from output_names import preview_pdf_name, print_pdf_name
 from version_info import commit_version, resolve_version
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -276,9 +277,9 @@ def build_subject(subject_id: str, book_cfg: dict, config: dict,
         book_typ_path = subject_dir / f"book_{variant}.typ"
         book_typ_path.write_text(typ, encoding="utf-8")
         if variant == "print":
-            out_pdf = out_dir / "book_print.pdf"
+            out_pdf = out_dir / print_pdf_name(book_cfg["title"])
         else:
-            out_pdf = out_dir / "book_preview.pdf"
+            out_pdf = out_dir / preview_pdf_name(book_cfg["title"])
         if compile_book(subject_dir, PROJECT_DIR, book_typ_path, out_pdf):
             print(f"[build] ✓ {out_pdf.name}")
         else:
